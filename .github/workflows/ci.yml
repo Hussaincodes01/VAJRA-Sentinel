@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
@@ -26,8 +26,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt && sudo apt-get install -y iproute2 nftables
       - name: All attacks against the live lab
@@ -41,13 +41,13 @@ jobs:
       - if: always()
         run: sudo sh -c 'mkdir -p out && cp /var/lib/vajra/runs/run-*/report.* out/ && chmod -R a+r out' && cat out/report.md >> "$GITHUB_STEP_SUMMARY"
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with: {name: attack-report, path: out}
   docker:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t vajra-sentinel .
       - run: docker run --rm --cap-add NET_ADMIN --cap-add SYS_ADMIN --security-opt apparmor=unconfined vajra-sentinel sh -c "vajra up && vajra attack run REH-A REH-B REH-C --brief"
   negative-controls:
@@ -55,8 +55,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt && sudo apt-get install -y iproute2 nftables
       - run: sudo -E $(which python) tools/prove_tests.py

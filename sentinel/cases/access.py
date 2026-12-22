@@ -173,7 +173,7 @@ def impersonation(t: T):
     t.check("a sender named by the client is refused", st == 422, r)
     ua, intent, dec, tok = t.ready_decision()
     from features import request_digest
-    forged = {**intent, "sender_id": b, "tx_id": "TX-FORGED-1"}
+    forged = {**intent, "sender_id": b, "tx_id": f"TX-FORGED-{t.after}"}
     forged["request_digest"] = request_digest(forged)
     st, r = t.intruder()("risk", "POST", "/v1/evaluate", {"intent": forged}, tok)
     t.check("even a hijacked Pay node cannot ask for a payment from someone else's account", st == 403, r)

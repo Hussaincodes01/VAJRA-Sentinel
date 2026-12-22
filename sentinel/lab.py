@@ -180,7 +180,8 @@ class Lab:
         r = ("ip", "-n", ROUTER)
         sh(*r, "link", "set", "lo", "up")
         sh(*r, "addr", "add", f"{CTL}/32", "dev", "lo")
-        sh("ip", "netns", "exec", ROUTER, "sh", "-c", "echo 1 > /proc/sys/net/ipv4/ip_forward")
+        # Containers mount /proc/sys read-only. This shell has its own mount namespace, so a fresh /proc here affects nothing else.
+        sh("ip", "netns", "exec", ROUTER, "sh", "-c", "f=/proc/sys/net/ipv4/ip_forward; [ $(cat $f) = 1 ] || { echo 1 > $f; } 2>/dev/null || { mount -t proc proc /proc && echo 1 > $f; }")
         for i, (z, ip) in enumerate(ZONES.items()):
             gw, n = ip.rsplit(".", 1)[0] + ".1", ns(z)
             sh("ip", "netns", "add", n)

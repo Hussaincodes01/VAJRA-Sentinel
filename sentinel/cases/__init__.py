@@ -167,6 +167,7 @@ def common_checks(t: T):
         return None
     t.check("every record in the case passes its hash, decryption and custody check", c["intact"] and c["evidence"], f"{ref[0]}, {len(c['evidence'])} records")
     st, a = t.ask(ref[0], "what happened", who)
+    c = lab.api("vault", "GET", f"/v1/cases/{ref[0]}", token=lab.login(who))[1]          # read again: a late record may have arrived in between
     ids = {e["id"] for e in c["evidence"]}
     t.check("the assistant's answer cites only records from this case", st == 200 and a["status"] == "ANSWERED" and a["citations"] and set(a["citations"]) <= ids, ", ".join(a.get("citations", [])) or a)
     for e in c["evidence"]:

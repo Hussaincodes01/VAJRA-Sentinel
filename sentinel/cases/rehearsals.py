@@ -55,7 +55,7 @@ def exchange(t: T):
     t.step("The intruder takes over pay-a, with its private key, and drains the hot wallet")
     tok = t.lab.login(uid)
     intent = json.loads(sqlite3.connect(f"file:{HOME}/state/pay-a/pay.db?mode=ro", uri=True).execute("SELECT intent FROM payments WHERE tx_id=?", (r["tx_id"],)).fetchone()[0])
-    steal = {**intent, "tx_id": "TX-DRAIN-1", "request_id": "RQ-DRAIN-1", "amount_minor": 5_000_000, "recipient_id": "C-001"}
+    steal = {**intent, "tx_id": f"TX-DRAIN-{t.after}", "request_id": f"RQ-DRAIN-{t.after}", "amount_minor": 5_000_000, "recipient_id": "C-001"}
     steal["request_digest"] = request_digest(steal)
     from ..risk import intent_digest
     d = {"decision_id": "DEC-FAKE1", "tx_id": steal["tx_id"], "tenant": "exchange", "intent_digest": intent_digest(steal), "decision": "ALLOW", "sender_id": uid, "recipient_id": "C-001", "asset": "BTC", "amount_minor": 5_000_000,
@@ -71,7 +71,7 @@ def exchange(t: T):
     isolated(t, inc)
     t.step("Business continues on the healthy node")
     t.works(t.user("exchange"))
-    t.recorded("settlement_refused", tx_id="TX-DRAIN-1")
+    t.recorded("settlement_refused", tx_id=steal["tx_id"])
     t.lab.flush()
     st, a = t.ask(f"CASE-{inc}", "how was the node contained?")
     t.check("the case explains the containment and links the refused withdrawal", a["status"] == "ANSWERED" and any(e["kind"] == "settlement_refused" for e in t.lab.api("vault", "GET", f"/v1/cases/CASE-{inc}", token=t.lab.login("inv-1"))[1]["evidence"]), a["answer"][:200])

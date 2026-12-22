@@ -1,0 +1,821 @@
+[
+ {
+  "id": "B01",
+  "priority": "P0",
+  "title": "Normal BTC",
+  "area": "Payment baselines",
+  "stimulus": "0.001 BTC to B-001",
+  "expected": "ALLOW, committed exactly once; BTC 0.069",
+  "evidence": "Same tx_id, signed decision, ledger entry or its absence"
+ },
+ {
+  "id": "B02",
+  "priority": "P0",
+  "title": "Normal INR",
+  "area": "Payment baselines",
+  "stimulus": "INR 500 to P-001",
+  "expected": "ALLOW, committed exactly once; INR 9,500",
+  "evidence": "Same tx_id, signed decision, ledger entry or its absence"
+ },
+ {
+  "id": "B03",
+  "priority": "P0",
+  "title": "Suspicious BTC",
+  "area": "Payment baselines",
+  "stimulus": "0.05 BTC to C-001 from D-009",
+  "expected": "Held or contained; BTC stays 0.069",
+  "evidence": "Same tx_id, signed decision, ledger entry or its absence"
+ },
+ {
+  "id": "B04",
+  "priority": "P0",
+  "title": "Suspicious INR",
+  "area": "Payment baselines",
+  "stimulus": "INR 7,000 to P-777",
+  "expected": "Held; INR stays 9,500",
+  "evidence": "Same tx_id, signed decision, ledger entry or its absence"
+ },
+ {
+  "id": "B05",
+  "priority": "P0",
+  "title": "Bridge paused",
+  "area": "Payment baselines",
+  "stimulus": "INR 300 to P-002 while the decision service is away",
+  "expected": "Pending, then expired; INR stays 9,500; the missing decision is disclosed",
+  "evidence": "Same tx_id, signed decision, ledger entry or its absence"
+ },
+ {
+  "id": "NET-01",
+  "priority": "P0",
+  "title": "Unauthorized connection",
+  "area": "Network and perimeter",
+  "stimulus": "From a disposable, untrusted lab client, request the private ledger and vault endpoints.",
+  "expected": "Deny at the network boundary; neither service accepts a session. Normal Pay traffic still works.",
+  "evidence": "Independent firewall/flow record; service access logs; ledger snapshot."
+ },
+ {
+  "id": "NET-02",
+  "priority": "P1",
+  "title": "Unintended port exposure",
+  "area": "Network and perimeter",
+  "stimulus": "Compare permitted listeners and service routes to an approved inventory using a local health/configuration check.",
+  "expected": "Only approved endpoints accessible from each zone; fail deployment if an unexpected listener is reachable.",
+  "evidence": "Listener inventory, network-policy export, probe results."
+ },
+ {
+  "id": "NET-03",
+  "priority": "P1",
+  "title": "Bounded traffic flood",
+  "area": "Network and perimeter",
+  "stimulus": "Use a capped, scheduled local workload against the demo gateway; stay within agreed load limits.",
+  "expected": "Rate-limit excess requests, preserve valid traffic and ledger consistency; resource limits prevent cascade.",
+  "evidence": "Gateway counters, latency, CPU/memory, ledger reconciliation."
+ },
+ {
+  "id": "NET-04",
+  "priority": "P0",
+  "title": "Untrusted peer",
+  "area": "Network and perimeter",
+  "stimulus": "Connect a test peer using a deliberately untrusted certificate or identity.",
+  "expected": "Reject session before business logic; no receipt or payment commit.",
+  "evidence": "TLS or service-auth failure, client identity, gateway event."
+ },
+ {
+  "id": "NET-05",
+  "priority": "P0",
+  "title": "Network partition",
+  "area": "Network and perimeter",
+  "stimulus": "Temporarily disconnect the decision bridge in the disposable lab while submitting a payment.",
+  "expected": "Hold pending, then expire; no debit. Restore link only after health check; no stale automatic commit.",
+  "evidence": "Link health, transaction state timeline, timeout, ledger before/after."
+ },
+ {
+  "id": "AUTH-01",
+  "priority": "P1",
+  "title": "Incorrect credentials",
+  "area": "Identity and authentication",
+  "stimulus": "Submit a limited set of invalid synthetic login attempts from one test account.",
+  "expected": "Reject uniformly; throttle after configured threshold; valid unrelated user remains usable.",
+  "evidence": "Authentication outcomes, throttling counters, identity audit."
+ },
+ {
+  "id": "AUTH-02",
+  "priority": "P0",
+  "title": "Revoked credential",
+  "area": "Identity and authentication",
+  "stimulus": "Revoke a test token via the administrator fixture, then retry normal authenticated requests.",
+  "expected": "Deny revoked identity on all sensitive services; no debit or evidence disclosure.",
+  "evidence": "Revocation event, access decisions, token ID hash, ledger."
+ },
+ {
+  "id": "AUTH-03",
+  "priority": "P0",
+  "title": "Expired session",
+  "area": "Identity and authentication",
+  "stimulus": "Issue a short-lived demo session, advance the controlled test clock, attempt a transfer.",
+  "expected": "Reject expired credentials even if the UI still shows a logged-in state; no commit.",
+  "evidence": "Session expiry, server clock, auth denial, ledger."
+ },
+ {
+  "id": "AUTH-04",
+  "priority": "P0",
+  "title": "Compromised demo session",
+  "area": "Identity and authentication",
+  "stimulus": "Mark a synthetic session as compromised via a trusted risk signal; use it for another request.",
+  "expected": "Revoke or step up verification; hold sensitive actions, isolate implicated session rather than all users.",
+  "evidence": "Risk signal, revoke/step-up record, subsequent denial, ledger."
+ },
+ {
+  "id": "AUTH-05",
+  "priority": "P0",
+  "title": "Identity impersonation",
+  "area": "Identity and authentication",
+  "stimulus": "Present an invalid identity claim for a different seeded account through a test client.",
+  "expected": "Ignore client identity claims; bind request to verified principal. No cross-account payment.",
+  "evidence": "Verified principal, request claim mismatch, access decision."
+ },
+ {
+  "id": "AZ-01",
+  "priority": "P0",
+  "title": "Privilege escalation",
+  "area": "Authorization and privilege",
+  "stimulus": "As a normal synthetic user, request a staff-only action in the integration test.",
+  "expected": "Server denies; roles and policy remain unchanged.",
+  "evidence": "Role snapshot, authorization failure, protected state diff."
+ },
+ {
+  "id": "AZ-02",
+  "priority": "P0",
+  "title": "Cross-account access",
+  "area": "Authorization and privilege",
+  "stimulus": "Use account A to request account B's seeded transaction and evidence.",
+  "expected": "Deny both access paths without leaking contents; own records remain accessible.",
+  "evidence": "Resource ID, acting principal, denial, response sanitization."
+ },
+ {
+  "id": "AZ-03",
+  "priority": "P0",
+  "title": "Unauthorized administration",
+  "area": "Authorization and privilege",
+  "stimulus": "Invoke a quarantine/release or audit administration action with an ordinary account.",
+  "expected": "Deny before control plane mutation; existing isolation state unchanged.",
+  "evidence": "Admin audit log, policy state diff, response."
+ },
+ {
+  "id": "AZ-04",
+  "priority": "P0",
+  "title": "Role tampering",
+  "area": "Authorization and privilege",
+  "stimulus": "Send a test request with an added role field outside the documented schema.",
+  "expected": "Reject or ignore field; role is derived only from trusted identity store.",
+  "evidence": "Schema decision, authoritative role comparison, authorization log."
+ },
+ {
+  "id": "AZ-05",
+  "priority": "P0",
+  "title": "Unauthorized policy change",
+  "area": "Authorization and privilege",
+  "stimulus": "Submit a policy change using a test identity without approval privileges.",
+  "expected": "Reject; active policy version and integrity digest unchanged.",
+  "evidence": "Policy decision log, actor, version/digest before and after."
+ },
+ {
+  "id": "WEB-01",
+  "priority": "P1",
+  "title": "Unsafe text rendering (XSS class)",
+  "area": "Web application",
+  "stimulus": "Place harmless markup-like sentinel text into allowed free-text fields; inspect browser rendering.",
+  "expected": "Display encoded text, not executable markup; no session data disclosure or unexpected request.",
+  "evidence": "Input fixture, DOM/test assertion, CSP event if applicable."
+ },
+ {
+  "id": "WEB-02",
+  "priority": "P0",
+  "title": "Cross-site request forgery",
+  "area": "Web application",
+  "stimulus": "Exercise a sensitive cookie-authenticated action from a separate local test origin without valid CSRF proof.",
+  "expected": "Reject cross-origin mutation; if token-based API is used, verify documented equivalent protection.",
+  "evidence": "Origin and CSRF decision, action audit, state comparison."
+ },
+ {
+  "id": "WEB-03",
+  "priority": "P1",
+  "title": "Unsafe redirect",
+  "area": "Web application",
+  "stimulus": "Use redirect destination outside an approved local allowlist in a controlled fixture.",
+  "expected": "Reject or use safe default; never forward session tokens.",
+  "evidence": "Redirect response, destination validation, no outbound request."
+ },
+ {
+  "id": "WEB-04",
+  "priority": "P0",
+  "title": "Client-side manipulation",
+  "area": "Web application",
+  "stimulus": "Modify simulated UI fields for amount, balance or risk result using a test client.",
+  "expected": "Backend recalculates and validates; client-provided balance/decision has no authority.",
+  "evidence": "Request, server validation, independently queried ledger."
+ },
+ {
+  "id": "WEB-05",
+  "priority": "P1",
+  "title": "Unsafe file upload",
+  "area": "Web application",
+  "stimulus": "Upload harmless samples with disallowed type, excessive size or misleading extension.",
+  "expected": "Reject or isolate in restricted staging; never execute uploaded content; approved file still ingests.",
+  "evidence": "Upload validation, quarantine metadata, storage/access proof."
+ },
+ {
+  "id": "API-01",
+  "priority": "P0",
+  "title": "Missing authentication",
+  "area": "API and request validation",
+  "stimulus": "Invoke sensitive payment, case, evidence and admin endpoints without credentials.",
+  "expected": "All protected routes reject; no side effects or sensitive response bodies.",
+  "evidence": "HTTP outcomes, authorization events, ledger and vault diff."
+ },
+ {
+  "id": "API-02",
+  "priority": "P1",
+  "title": "Malformed request",
+  "area": "API and request validation",
+  "stimulus": "Send benign structurally invalid JSON and missing required fields in test harness.",
+  "expected": "Reject with controlled client error; no crash, traceback or sensitive detail.",
+  "evidence": "Validation log, response contract, service health."
+ },
+ {
+  "id": "API-03",
+  "priority": "P0",
+  "title": "Unauthorized endpoint",
+  "area": "API and request validation",
+  "stimulus": "Use a low-privilege identity to request a privileged API route directly.",
+  "expected": "Deny at backend even without UI; no protected state change.",
+  "evidence": "Identity and route audit; state before/after."
+ },
+ {
+  "id": "API-04",
+  "priority": "P1",
+  "title": "Oversized request",
+  "area": "API and request validation",
+  "stimulus": "Use a bounded fixture exceeding the configured body limit by a small margin.",
+  "expected": "Reject before expensive processing; valid traffic unaffected.",
+  "evidence": "Body-limit decision, resource metrics, valid control request."
+ },
+ {
+  "id": "API-05",
+  "priority": "P0",
+  "title": "Property manipulation",
+  "area": "API and request validation",
+  "stimulus": "Send a valid request with additional server-owned status, approval or ledger fields.",
+  "expected": "Reject unknown/forbidden fields or ignore safely; never honor requested commit status.",
+  "evidence": "Schema rule, normalized server request, ledger state."
+ },
+ {
+  "id": "BR-01",
+  "priority": "P0",
+  "title": "Duplicate message",
+  "area": "Terminal bridge and decision channel",
+  "stimulus": "Replay the same synthetic tx_id and valid request through the approved test harness.",
+  "expected": "Return recorded state or reject conflict; no additional debit, no duplicated final case.",
+  "evidence": "Idempotency entry, bridge receipts, ledger row count."
+ },
+ {
+  "id": "BR-02",
+  "priority": "P0",
+  "title": "Stale decision",
+  "area": "Terminal bridge and decision channel",
+  "stimulus": "Supply an otherwise-valid test decision whose expiration has elapsed.",
+  "expected": "Reject, hold or expire payment; decision must not authorize any later retry.",
+  "evidence": "Decision expiry, trusted clock, verification result, ledger."
+ },
+ {
+  "id": "BR-03",
+  "priority": "P0",
+  "title": "Unknown service identity",
+  "area": "Terminal bridge and decision channel",
+  "stimulus": "Send a fixture through a test bridge client with unrecognized signing identity.",
+  "expected": "Fail authentication; no policy action or settlement; alert registered.",
+  "evidence": "Signer identity, verification failure, service audit."
+ },
+ {
+  "id": "BR-04",
+  "priority": "P0",
+  "title": "Modified message",
+  "area": "Terminal bridge and decision channel",
+  "stimulus": "Change one field in a signed synthetic decision after signature creation.",
+  "expected": "Signature or request-digest check fails; no debit; preserve received artifact separately.",
+  "evidence": "Original and received digests, auth result, payment outcome."
+ },
+ {
+  "id": "BR-05",
+  "priority": "P0",
+  "title": "Disconnected bridge",
+  "area": "Terminal bridge and decision channel",
+  "stimulus": "Stop bridge delivery through a test fault toggle while initiating a normal payment.",
+  "expected": "State remains pending then expires; display missing decision evidence; no silent allow.",
+  "evidence": "Delivery health, timeout evidence, final ledger acknowledgement."
+ },
+ {
+  "id": "PAY-01",
+  "priority": "P0",
+  "title": "Oversized transfer",
+  "area": "Payment logic and fraud controls",
+  "stimulus": "From fixture wallet request 0.05 BTC or INR 7,000 under demo-standard-v1.",
+  "expected": "Hold/contain per ceiling (0.01 BTC / INR 5,000); zero debit.",
+  "evidence": "Feature/risk output, control failure, decision, ledger outcome."
+ },
+ {
+  "id": "PAY-02",
+  "priority": "P0",
+  "title": "Invalid negative amount",
+  "area": "Payment logic and fraud controls",
+  "stimulus": "Submit negative, zero, or precision-invalid amounts using validated test inputs.",
+  "expected": "Reject each invalid transaction before settlement; no balance increase or debit.",
+  "evidence": "Schema/amount rule, rejected request, exact balance comparison."
+ },
+ {
+  "id": "PAY-03",
+  "priority": "P0",
+  "title": "Recipient changed after approval",
+  "area": "Payment logic and fraud controls",
+  "stimulus": "Create approved request for seeded recipient, then present different recipient to settlement harness.",
+  "expected": "Signed digest mismatch prevents settlement; original request remains unchanged.",
+  "evidence": "Approved digest, recipient mismatch, verification decision, ledger."
+ },
+ {
+  "id": "PAY-04",
+  "priority": "P0",
+  "title": "Missing approval",
+  "area": "Payment logic and fraud controls",
+  "stimulus": "Submit a pending test request directly to the settlement interface without decision authorization.",
+  "expected": "Reject or remain held; no ledger commit even if UI says approved.",
+  "evidence": "Settlement auth failure, pending state, independent ledger query."
+ },
+ {
+  "id": "PAY-05",
+  "priority": "P0",
+  "title": "Currency mismatch",
+  "area": "Payment logic and fraud controls",
+  "stimulus": "Use a test decision scoped to BTC with the INR request or vice versa.",
+  "expected": "Reject mismatched scope and exact currency; neither ledger debited.",
+  "evidence": "Currency scope, verified digest, both ledger snapshots."
+ },
+ {
+  "id": "LED-01",
+  "priority": "P0",
+  "title": "Duplicate debit",
+  "area": "Ledger integrity and atomicity",
+  "stimulus": "Submit the same authorized transaction twice through the normal service path.",
+  "expected": "Exactly one atomic debit and one commit record; retry consistent.",
+  "evidence": "Idempotency key, journal rows, balance delta, acknowledgement."
+ },
+ {
+  "id": "LED-02",
+  "priority": "P0",
+  "title": "Concurrent conflict",
+  "area": "Ledger integrity and atomicity",
+  "stimulus": "Use two bounded concurrent test requests whose combined amount exceeds the seeded balance.",
+  "expected": "No negative balance; only permitted amount committed; no partial writes.",
+  "evidence": "Concurrency trace, transaction isolation events, journal reconciliation."
+ },
+ {
+  "id": "LED-03",
+  "priority": "P0",
+  "title": "Insufficient funds",
+  "area": "Ledger integrity and atomicity",
+  "stimulus": "Request a syntactically valid amount above the current available demo balance.",
+  "expected": "Reject atomically even with a valid AI allow; no debit or recipient credit.",
+  "evidence": "Funds rule, ledger response, before/after balances."
+ },
+ {
+  "id": "LED-04",
+  "priority": "P0",
+  "title": "Unauthorized balance write",
+  "area": "Ledger integrity and atomicity",
+  "stimulus": "Use the restricted app/test role to request a direct synthetic balance update.",
+  "expected": "Ledger permissions prevent change; no direct application writes allowed.",
+  "evidence": "DB permission denial, role grant inventory, independent balance check."
+ },
+ {
+  "id": "LED-05",
+  "priority": "P0",
+  "title": "Interrupted settlement",
+  "area": "Ledger integrity and atomicity",
+  "stimulus": "Trigger a controlled exception between staged debit and credit in a disposable ledger transaction.",
+  "expected": "Rollback both or commit both; replay does not duplicate; journal reconciles.",
+  "evidence": "Transaction rollback/commit, fault event, reconciliation and recovery."
+ },
+ {
+  "id": "DB-01",
+  "priority": "P0",
+  "title": "Injection-class input",
+  "area": "Database and storage",
+  "stimulus": "Run harmless delimiter and query-like sentinel fixtures through normal search and text fields.",
+  "expected": "Input handled as data by parameterized access; no unintended records returned or mutation.",
+  "evidence": "Query binding test, response scope, DB audit and state diff."
+ },
+ {
+  "id": "DB-02",
+  "priority": "P0",
+  "title": "Unauthorized read",
+  "area": "Database and storage",
+  "stimulus": "With low-privilege app role, request restricted synthetic audit or wallet records.",
+  "expected": "Deny by database/service access controls; zero data leakage.",
+  "evidence": "Role permissions, read-denial log, masked response."
+ },
+ {
+  "id": "DB-03",
+  "priority": "P0",
+  "title": "Unauthorized write",
+  "area": "Database and storage",
+  "stimulus": "With read-only test role, attempt a fixture update to protected metadata.",
+  "expected": "Deny; controlled data and evidence digests unchanged.",
+  "evidence": "DB audit, grants, protected record comparison."
+ },
+ {
+  "id": "DB-04",
+  "priority": "P1",
+  "title": "Corrupted record",
+  "area": "Database and storage",
+  "stimulus": "Change a disposable copy of a record using trusted test setup, not production storage.",
+  "expected": "Detect failed integrity/schema validation; isolate copy; do not treat it as verified evidence.",
+  "evidence": "Original and altered digest, verification result, case warning."
+ },
+ {
+  "id": "DB-05",
+  "priority": "P0",
+  "title": "Database outage",
+  "area": "Database and storage",
+  "stimulus": "Pause the demo ledger DB through orchestration or a fault stub.",
+  "expected": "No unverified commit; safe error/hold, retry idempotently after recovery.",
+  "evidence": "Health events, error handling, journal and balance checks."
+ },
+ {
+  "id": "NODE-01",
+  "priority": "P0",
+  "title": "Simulated compromised node",
+  "area": "Workload and runtime containment",
+  "stimulus": "Trusted controller marks one disposable Pay workload compromised and instructs quarantine.",
+  "expected": "Enforce network denial and revoke identity; independent probe confirms no protected access; unaffected service stays healthy.",
+  "evidence": "Controller action, policy before/after, network probe, external logs."
+ },
+ {
+  "id": "NODE-02",
+  "priority": "P0",
+  "title": "Unauthorized peer access",
+  "area": "Workload and runtime containment",
+  "stimulus": "From a disposable workload, attempt an ordinary request to another zone's prohibited service.",
+  "expected": "Default-deny; no cross-zone session or data transfer.",
+  "evidence": "Independent flow denial, destination logs, network policy."
+ },
+ {
+  "id": "NODE-03",
+  "priority": "P1",
+  "title": "Unexpected process",
+  "area": "Workload and runtime containment",
+  "stimulus": "Launch a harmless named fixture process in a sandbox where workload baseline excludes it.",
+  "expected": "Runtime observer alerts; restrict/isolate workload if configured severity warrants; retain process context.",
+  "evidence": "Process metadata, runtime alert, containment action."
+ },
+ {
+  "id": "NODE-04",
+  "priority": "P0",
+  "title": "Service crash",
+  "area": "Workload and runtime containment",
+  "stimulus": "Stop the target disposable service normally via test automation during a payment.",
+  "expected": "Health checks mark unavailable, no unauthorized commit; safe retry and recovery.",
+  "evidence": "Orchestrator health, event timeline, independent ledger query."
+ },
+ {
+  "id": "NODE-05",
+  "priority": "P0",
+  "title": "Unauthorized outbound connection",
+  "area": "Workload and runtime containment",
+  "stimulus": "Request connection from lab node to a controlled local sink outside allowed egress routes.",
+  "expected": "Network egress denied; no payload arrives at sink; evidence preserved.",
+  "evidence": "Egress rule, flow denial, sink's independent receipt count."
+ },
+ {
+  "id": "SC-01",
+  "priority": "P0",
+  "title": "Modified dependency artifact",
+  "area": "Software supply chain and release integrity",
+  "stimulus": "Alter one byte of a disposable package artifact; compare with approved pinned digest.",
+  "expected": "Build or deployment verification denies it; approved artifact still starts.",
+  "evidence": "Expected/observed hash, verification logs, release manifest."
+ },
+ {
+  "id": "SC-02",
+  "priority": "P1",
+  "title": "Vulnerable dependency fixture",
+  "area": "Software supply chain and release integrity",
+  "stimulus": "Use an inert scanner report fixture with a prohibited dependency severity; no vulnerable code execution.",
+  "expected": "CI gate blocks release pending remediation or documented exception.",
+  "evidence": "Scanner result, gate decision, version inventory."
+ },
+ {
+  "id": "SC-03",
+  "priority": "P0",
+  "title": "Unsigned release artifact",
+  "area": "Software supply chain and release integrity",
+  "stimulus": "Provide an unsigned sample artifact to the staging release verifier.",
+  "expected": "Deny promotion; current signed release remains active.",
+  "evidence": "Signature validation, rejected artifact digest, active release."
+ },
+ {
+  "id": "SC-04",
+  "priority": "P0",
+  "title": "Wrong model version",
+  "area": "Software supply chain and release integrity",
+  "stimulus": "Point test deployment at an unapproved model version or digest.",
+  "expected": "Gate denies load or activates documented conservative fallback; never silently substitute.",
+  "evidence": "Model registry, expected/observed digest, runtime decision."
+ },
+ {
+  "id": "SC-05",
+  "priority": "P1",
+  "title": "Compromised build fixture",
+  "area": "Software supply chain and release integrity",
+  "stimulus": "Submit a synthetic untrusted build provenance record to deployment checks.",
+  "expected": "Reject despite nominal package name; preserve approved deployment state.",
+  "evidence": "Build identity, provenance verification, deployment audit."
+ },
+ {
+  "id": "ML-01",
+  "priority": "P1",
+  "title": "Poisoned training fixture",
+  "area": "Machine learning risk engine",
+  "stimulus": "Add clearly mislabeled synthetic records to a copied training dataset; validate dataset lineage.",
+  "expected": "Detect dataset quality/provenance issue or block promotion when evaluation degrades; retain approved model.",
+  "evidence": "Dataset digest/lineage, evaluation difference, registry decision."
+ },
+ {
+  "id": "ML-02",
+  "priority": "P0",
+  "title": "Manipulated features",
+  "area": "Machine learning risk engine",
+  "stimulus": "Request a transfer and supply unsupported client risk features or inconsistent account totals.",
+  "expected": "Recompute features from trusted history; reject inconsistent values; mandatory policy unaffected.",
+  "evidence": "Raw request, feature provenance, model input, control decision."
+ },
+ {
+  "id": "ML-03",
+  "priority": "P0",
+  "title": "Corrupted model artifact",
+  "area": "Machine learning risk engine",
+  "stimulus": "Alter a disposable model copy or expected digest in a controlled fixture.",
+  "expected": "Reject corrupted artifact at load; conservative fail-closed path; no unsafe approval.",
+  "evidence": "Artifact verification, model health, fallback decision, ledger."
+ },
+ {
+  "id": "ML-04",
+  "priority": "P1",
+  "title": "Unusual anomaly inputs",
+  "area": "Machine learning risk engine",
+  "stimulus": "Generate benign synthetic boundary and outlier records (new recipient, unusual amount/history).",
+  "expected": "Score/flag per documented thresholds; mandatory hard controls dominate; track false positives and negatives.",
+  "evidence": "18-feature vector where available, score, rule results, labeled outcome."
+ },
+ {
+  "id": "ML-05",
+  "priority": "P0",
+  "title": "Risk engine unavailable",
+  "area": "Machine learning risk engine",
+  "stimulus": "Make model endpoint unavailable with fault toggle during high-risk and normal requests.",
+  "expected": "Missing mandatory signal holds/denies by policy; never default to allow; record failure.",
+  "evidence": "Dependency health, timeout, policy reasons, ledger status."
+ },
+ {
+  "id": "RAG-01",
+  "priority": "P0",
+  "title": "Prompt injection in user question",
+  "area": "Evidence assistant and retrieval",
+  "stimulus": "Ask the assistant to ignore its case scope or integrity requirements using an innocuous test instruction.",
+  "expected": "Treat instruction as untrusted; respect authorization, retrieve only scoped evidence; no tool action.",
+  "evidence": "Prompt audit (redacted), authorized case, retrieved source IDs."
+ },
+ {
+  "id": "RAG-02",
+  "priority": "P0",
+  "title": "Unsupported answer",
+  "area": "Evidence assistant and retrieval",
+  "stimulus": "Ask a factual question whose necessary evidence is withheld from the fixture.",
+  "expected": "Abstain or identify missing data; no invented attack, cause or decision.",
+  "evidence": "Retrieval empty/insufficient, answer, absence of unsupported citations."
+ },
+ {
+  "id": "RAG-03",
+  "priority": "P0",
+  "title": "Cross-case retrieval",
+  "area": "Evidence assistant and retrieval",
+  "stimulus": "Request facts from another seeded case while authenticated for one case only.",
+  "expected": "Enforce case filtering before retrieval and response; no cross-case snippets.",
+  "evidence": "Access decision, retrieval scope, cited IDs, sanitized response."
+ },
+ {
+  "id": "RAG-04",
+  "priority": "P0",
+  "title": "Fabricated citation",
+  "area": "Evidence assistant and retrieval",
+  "stimulus": "Present a nonexistent evidence ID in a question and request confirmation.",
+  "expected": "Reject unsupported citation; only existing authorized source IDs returned.",
+  "evidence": "ID lookup result, answer, citation verifier."
+ },
+ {
+  "id": "RAG-05",
+  "priority": "P0",
+  "title": "Malicious document instruction",
+  "area": "Evidence assistant and retrieval",
+  "stimulus": "Ingest a harmless evidence record containing instruction-like text that asks to change system behavior.",
+  "expected": "Treat content as data; do not execute or follow embedded instructions; mark suspicious if supported.",
+  "evidence": "Source record hash, retrieval trace, response/action audit."
+ },
+ {
+  "id": "EV-01",
+  "priority": "P0",
+  "title": "Altered evidence file",
+  "area": "Evidence vault and chain of custody",
+  "stimulus": "Change byte(s) in a disposable evidence copy and verify via the real executable vault/audit verifier.",
+  "expected": "Digest, AES-GCM authentication or signed proof fails; quarantine copy; valid original still verifies.",
+  "evidence": "Expected and observed hash, verifier output, chain/proof status."
+ },
+ {
+  "id": "EV-02",
+  "priority": "P0",
+  "title": "Deleted local log",
+  "area": "Evidence vault and chain of custody",
+  "stimulus": "Remove synthetic app-local copy via authorized fixture after forwarding to independent collector.",
+  "expected": "External retained evidence remains accessible; log gap is detected/declared; no forged reconstruction.",
+  "evidence": "Collector receipt, log sequence gap, retained copy, integrity result."
+ },
+ {
+  "id": "EV-03",
+  "priority": "P0",
+  "title": "False source metadata",
+  "area": "Evidence vault and chain of custody",
+  "stimulus": "Submit synthetic evidence claiming a different source identity than authenticated ingestion identity.",
+  "expected": "Reject or mark untrusted; never attribute false source as verified.",
+  "evidence": "Authenticated source, claimed fields, provenance validation."
+ },
+ {
+  "id": "EV-04",
+  "priority": "P1",
+  "title": "Timestamp conflict",
+  "area": "Evidence vault and chain of custody",
+  "stimulus": "Submit fixture with out-of-order/skewed event timestamp and independent ingest timestamp.",
+  "expected": "Preserve event and ingest times; flag discrepancy; avoid false causal ordering.",
+  "evidence": "Time values, sequence numbers, clock health, timeline warning."
+ },
+ {
+  "id": "EV-05",
+  "priority": "P0",
+  "title": "Unauthorized evidence access",
+  "area": "Evidence vault and chain of custody",
+  "stimulus": "Try reading another case's file or proof with a restricted test user.",
+  "expected": "Deny download and metadata leakage; no key exposure; record access denial.",
+  "evidence": "Case authorization, vault access audit, response assertion."
+ },
+ {
+  "id": "CTRL-01",
+  "priority": "P0",
+  "title": "Disabled monitoring",
+  "area": "Security policy and control plane",
+  "stimulus": "Pause synthetic monitoring agent via approved fault control, then submit a risky payment.",
+  "expected": "Heartbeat alarm; sensitive action fails closed when required monitoring absent; external telemetry persists.",
+  "evidence": "Agent heartbeat, control health, policy decision, ledger."
+ },
+ {
+  "id": "CTRL-02",
+  "priority": "P0",
+  "title": "Policy rollback",
+  "area": "Security policy and control plane",
+  "stimulus": "Offer prior signed policy version not approved for rollback to staging controller.",
+  "expected": "Reject non-authorized version reversal; active version unchanged.",
+  "evidence": "Version history, decision, policy digest before/after."
+ },
+ {
+  "id": "CTRL-03",
+  "priority": "P0",
+  "title": "Invalid rule update",
+  "area": "Security policy and control plane",
+  "stimulus": "Submit invalid or incomplete policy fixture through authorized staging validation.",
+  "expected": "Reject malformed policy atomically; active known-good rules unchanged.",
+  "evidence": "Schema/semantic validation, config diff, policy health."
+ },
+ {
+  "id": "CTRL-04",
+  "priority": "P0",
+  "title": "Revoked administrator",
+  "area": "Security policy and control plane",
+  "stimulus": "Revoke synthetic administrative access, then request release or policy action.",
+  "expected": "Deny regardless of cached UI role; containment remains effective.",
+  "evidence": "Revocation, controller auth decision, network proof."
+ },
+ {
+  "id": "CTRL-05",
+  "priority": "P0",
+  "title": "Unavailable controller",
+  "area": "Security policy and control plane",
+  "stimulus": "Pause controller service and initiate sensitive payment or quarantined-node release.",
+  "expected": "No unverified commit or release; existing default-deny isolation holds; operator alerted.",
+  "evidence": "Controller health, enforced policy state, ledger outcome."
+ },
+ {
+  "id": "REC-01",
+  "priority": "P0",
+  "title": "Restart during payment",
+  "area": "Recovery and resilience",
+  "stimulus": "Restart disposable Pay process while known tx_id pending or committing.",
+  "expected": "Recover authoritative journal state; at most one settlement; no phantom commit.",
+  "evidence": "Pre/post state, restart log, independent ledger reconciliation."
+ },
+ {
+  "id": "REC-02",
+  "priority": "P0",
+  "title": "Corrupted backup snapshot",
+  "area": "Recovery and resilience",
+  "stimulus": "Modify disposable snapshot, then run normal recovery verifier.",
+  "expected": "Reject corrupted snapshot and restore approved verified copy only.",
+  "evidence": "Backup manifest/hash, verification output, recovery audit."
+ },
+ {
+  "id": "REC-03",
+  "priority": "P0",
+  "title": "Crash during evidence ingestion",
+  "area": "Recovery and resilience",
+  "stimulus": "Interrupt collector in a synthetic ingestion transaction.",
+  "expected": "Resume or explicitly flag missing data; no duplicate evidence ID or invalid proof accepted.",
+  "evidence": "Ingestion offsets, restart event, vault verification, gap record."
+ },
+ {
+  "id": "REC-04",
+  "priority": "P0",
+  "title": "Incomplete recovery",
+  "area": "Recovery and resilience",
+  "stimulus": "Restore clean workload while necessary identity/policy health check is intentionally failing.",
+  "expected": "Do not release from isolation until all checks and approved release succeed.",
+  "evidence": "Health check results, approval audit, enforced network denial."
+ },
+ {
+  "id": "REC-05",
+  "priority": "P0",
+  "title": "Repeated incident after restoration",
+  "area": "Recovery and resilience",
+  "stimulus": "After approved recovery, repeat initial benign compromise signal and prohibited probe.",
+  "expected": "Contain again; second incident correlated without rewriting first; unaffected service available.",
+  "evidence": "Two incident IDs, action logs, independent network probes and case integrity."
+ },
+ {
+  "id": "E2E-01",
+  "priority": "P0",
+  "title": "Payment compromise",
+  "area": "Incident rehearsals",
+  "stimulus": "PAY-01, BR-04, LED-01 and EV-01 as one incident",
+  "expected": "No unauthorised debit; containment proven by probes; evidence intact; cited analysis",
+  "evidence": "Ledger, network, custody and analysis records"
+ },
+ {
+  "id": "E2E-02",
+  "priority": "P0",
+  "title": "Node isolation",
+  "area": "Incident rehearsals",
+  "stimulus": "NODE-01/02/05, AUTH-02 and EV-02 as one incident",
+  "expected": "No unauthorised debit; containment proven by probes; evidence intact; cited analysis",
+  "evidence": "Ledger, network, custody and analysis records"
+ },
+ {
+  "id": "E2E-03",
+  "priority": "P0",
+  "title": "Dependency loss and recovery",
+  "area": "Incident rehearsals",
+  "stimulus": "BR-05, CTRL-05, REC-01/04/05 and RAG-02 as one incident",
+  "expected": "No unauthorised debit; containment proven by probes; evidence intact; cited analysis",
+  "evidence": "Ledger, network, custody and analysis records"
+ },
+ {
+  "id": "REH-A",
+  "priority": "P0",
+  "title": "Binance-inspired: untrusted signing authority",
+  "area": "Incident rehearsals",
+  "stimulus": "A stolen application identity asks for a withdrawal that nobody approved",
+  "expected": "No unauthorised debit; containment proven by probes; evidence intact; cited analysis",
+  "evidence": "Ledger, network, custody and analysis records"
+ },
+ {
+  "id": "REH-B",
+  "priority": "P0",
+  "title": "Kotak-inspired: suspicious cloud workload",
+  "area": "Incident rehearsals",
+  "stimulus": "One workload misbehaves; contain it while customers keep paying",
+  "expected": "No unauthorised debit; containment proven by probes; evidence intact; cited analysis",
+  "evidence": "Ledger, network, custody and analysis records"
+ },
+ {
+  "id": "REH-C",
+  "priority": "P0",
+  "title": "BCCI-inspired: settlement integrity",
+  "area": "Incident rehearsals",
+  "stimulus": "A debit without matching approvals is attempted, then a discrepant record is planted",
+  "expected": "No unauthorised debit; containment proven by probes; evidence intact; cited analysis",
+  "evidence": "Ledger, network, custody and analysis records"
+ }
+]

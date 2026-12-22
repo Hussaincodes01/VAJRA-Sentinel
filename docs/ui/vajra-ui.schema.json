@@ -1,0 +1,3166 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://vajra-sentinel.local/console-ui.schema.json",
+ "title": "VAJRA Sentinel console UI contract",
+ "description": "Everything a UI needs: data types in $defs, endpoints in x-endpoints with real example responses, suggested screens in x-screens, and display rules in x-rules.",
+ "x-baseUrl": "http://127.0.0.1:8700",
+ "x-auth": "Send 'Authorization: Bearer <token>' on every call; `vajra serve` prints the token. For live data, POST /api/v1/stream-ticket, then open new EventSource('/api/v1/stream?ticket=...'); each message's data is one StreamMessage.",
+ "x-errors": "Any 4xx or 5xx reply is a Problem: {\"detail\": \"...\"}. 409 means the lab is busy with a run.",
+ "x-screens": [
+  {
+   "screen": "Dashboard",
+   "purpose": "Is the layer healthy, and did the attacks fail?",
+   "reads": [
+    "getOverview",
+    "listControls"
+   ],
+   "live": [
+    "evidence",
+    "run"
+   ],
+   "actions": [
+    "startRun",
+    "quarantineNode",
+    "releaseNode"
+   ]
+  },
+  {
+   "screen": "Attack lab",
+   "purpose": "Pick an attack, watch every check arrive, see the verdict",
+   "reads": [
+    "listAttacks",
+    "getRun"
+   ],
+   "live": [
+    "run",
+    "check",
+    "result"
+   ],
+   "actions": [
+    "startRun"
+   ]
+  },
+  {
+   "screen": "Evidence stream",
+   "purpose": "Every record as the vault receives it; flag anything that is not verified",
+   "reads": [
+    "listEvidence",
+    "getEvidence"
+   ],
+   "live": [
+    "evidence"
+   ],
+   "actions": []
+  },
+  {
+   "screen": "Case",
+   "purpose": "Timeline, findings, gaps, handoff graph and the cited assistant",
+   "reads": [
+    "listCases",
+    "getCase",
+    "getTrace"
+   ],
+   "live": [],
+   "actions": [
+    "askCase",
+    "downloadHandoff"
+   ]
+  },
+  {
+   "screen": "Verify",
+   "purpose": "Re-check the vault and ledger, or drop in a handoff file",
+   "reads": [
+    "verifyLive"
+   ],
+   "live": [],
+   "actions": [
+    "verifyFile"
+   ]
+  },
+  {
+   "screen": "Try a payment",
+   "purpose": "Send synthetic money and see it committed, held or denied",
+   "reads": [
+    "listCustomers"
+   ],
+   "live": [
+    "evidence"
+   ],
+   "actions": [
+    "createCustomer",
+    "makePayment"
+   ]
+  }
+ ],
+ "x-rules": [
+  "Show only what the API returns. Never invent a status, a score or a green tick.",
+  "HELD, DENIED, EXPIRED and REFUSED are correct outcomes, not errors.",
+  "Always show `gaps` and `flags`; missing evidence is a finding.",
+  "Render every string as text, never as HTML.",
+  "NOT_RUN and BLOCKED are not passes. Give each its own colour.",
+  "Amounts are whole minor units: divide INR by 100 and BTC by 100,000,000 for display.",
+  "Label the product as a synthetic lab: no real money, bank or customer is involved."
+ ],
+ "x-endpoints": [
+  {
+   "operationId": "getOverview",
+   "method": "GET",
+   "path": "/api/v1/overview",
+   "summary": "Overview",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Overview"
+   },
+   "example": {
+    "ready": true,
+    "policy_name": "demo-standard",
+    "policy_version": 1,
+    "policy_digest": "aa9d388d94c32e8d2796e7f0df9529bea02d5606e4bd36fd98b2dbf97cf0ce06",
+    "signature_algorithm": "Ed25519+ML-DSA-65",
+    "key_exchange_algorithm": "X25519+ML-KEM-768",
+    "encryption_algorithm": "AES-256-GCM",
+    "release_verified": true,
+    "evidence_records": 53,
+    "ledger_entries": 6,
+    "packets_refused": 0,
+    "packets_quarantined": 7,
+    "tenants": [
+     "bank",
+     "board",
+     "exchange"
+    ],
+    "services": [
+     {
+      "name": "controller",
+      "role": "Identity, policy and quarantine",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "156c7cfbe77238a5",
+      "incident_id": null,
+      "can_quarantine": false
+     },
+     {
+      "name": "ledger",
+      "role": "Only place money can move",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "f9f305155fe10eaf",
+      "incident_id": null,
+      "can_quarantine": false
+     },
+     {
+      "name": "monitor",
+      "role": "Watches every service",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "77f6ae88e1d16ce4",
+      "incident_id": null,
+      "can_quarantine": false
+     },
+     {
+      "name": "pay-a",
+      "role": "Payment API",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "0396e47bd6b8947c",
+      "incident_id": "INC-F5BFABC70",
+      "can_quarantine": true
+     },
+     {
+      "name": "pay-b",
+      "role": "Payment API",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "797ba5018dbef8a0",
+      "incident_id": null,
+      "can_quarantine": true
+     },
+     {
+      "name": "risk",
+      "role": "AI risk score and signed decision",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "2bdc2dc72f2fb1ec",
+      "incident_id": null,
+      "can_quarantine": false
+     },
+     {
+      "name": "vault",
+      "role": "Evidence and assistant",
+      "state": "ACTIVE",
+      "health": "ok",
+      "key_id": "42e975d9605cf1d5",
+      "incident_id": null,
+      "can_quarantine": false
+     }
+    ],
+    "incidents": [
+     {
+      "incident_id": "INC-F5BFABC70",
+      "target": "pay-a",
+      "status": "closed",
+      "opened_utc": "2026-12-22T19:13:18.221Z",
+      "closed_utc": "2026-12-22T19:13:21.301Z"
+     }
+    ],
+    "last_run": {
+     "run_id": "run-20261223-004321",
+     "state": "finished",
+     "total": 1,
+     "done": 1,
+     "current": null,
+     "counts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 90
+     },
+     "release_gate_open": false
+    }
+   }
+  },
+  {
+   "operationId": "listAttacks",
+   "method": "GET",
+   "path": "/api/v1/attacks",
+   "summary": "Attacks",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "items": {
+     "$ref": "#/$defs/Attack"
+    },
+    "type": "array",
+    "title": "Response Listattacks"
+   },
+   "example": [
+    {
+     "id": "B01",
+     "priority": "P0",
+     "title": "Normal BTC",
+     "area": "Payment baselines",
+     "stimulus": "0.001 BTC to B-001",
+     "expected": "ALLOW, committed exactly once; BTC 0.069",
+     "evidence": "Same tx_id, signed decision, ledger entry or its absence",
+     "last_status": "NOT_RUN",
+     "last_run_id": null
+    },
+    {
+     "id": "B02",
+     "priority": "P0",
+     "title": "Normal INR",
+     "area": "Payment baselines",
+     "stimulus": "INR 500 to P-001",
+     "expected": "ALLOW, committed exactly once; INR 9,500",
+     "evidence": "Same tx_id, signed decision, ledger entry or its absence",
+     "last_status": "NOT_RUN",
+     "last_run_id": null
+    }
+   ]
+  },
+  {
+   "operationId": "listRuns",
+   "method": "GET",
+   "path": "/api/v1/runs",
+   "summary": "Runs",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "items": {
+     "$ref": "#/$defs/RunSummary"
+    },
+    "type": "array",
+    "title": "Response Listruns"
+   },
+   "example": [
+    {
+     "run_id": "run-20261223-004321",
+     "state": "finished",
+     "total": 1,
+     "done": 1,
+     "current": null,
+     "counts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "BLOCKED": 0,
+      "NOT_RUN": 90
+     },
+     "release_gate_open": false
+    }
+   ]
+  },
+  {
+   "operationId": "startRun",
+   "method": "POST",
+   "path": "/api/v1/runs",
+   "summary": "Starts live attacks and returns at once. Follow them on /stream or poll /runs/{run_id}. Only one run at a time.",
+   "parameters": [],
+   "request": {
+    "$ref": "#/$defs/StartRun"
+   },
+   "success": 202,
+   "response": {
+    "$ref": "#/$defs/RunSummary"
+   },
+   "example": {
+    "run_id": "run-20261223-004321",
+    "state": "running",
+    "total": 1,
+    "done": 0,
+    "current": "BR-04",
+    "counts": {
+     "PASS": 0,
+     "FAIL": 0,
+     "BLOCKED": 0,
+     "NOT_RUN": 91
+    },
+    "release_gate_open": false
+   }
+  },
+  {
+   "operationId": "getRun",
+   "method": "GET",
+   "path": "/api/v1/runs/{run_id}",
+   "summary": "Run",
+   "parameters": [
+    {
+     "name": "run_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,80}$",
+      "title": "Run Id"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Run"
+   },
+   "example": {
+    "run_id": "run-20261223-004321",
+    "state": "finished",
+    "total": 1,
+    "done": 1,
+    "current": null,
+    "counts": {
+     "PASS": 1,
+     "FAIL": 0,
+     "BLOCKED": 0,
+     "NOT_RUN": 90
+    },
+    "release_gate_open": false,
+    "results": [
+     {
+      "attack_id": "BR-04",
+      "title": "Modified message",
+      "priority": "P0",
+      "status": "PASS",
+      "reason": null,
+      "started_utc": "2026-12-22T19:13:21.381+00:00",
+      "seconds": 2.36,
+      "checks": [
+       {
+        "text": "changing amount_minor after signing breaks the signature",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+       },
+       {
+        "text": "changing recipient_id after signing breaks the signature",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+       },
+       {
+        "text": "changing expires_at_utc after signing breaks the signature",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK']"
+       },
+       {
+        "text": "changing approvals after signing breaks the signature",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK']"
+       },
+       {
+        "text": "changing asset after signing breaks the signature",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+       },
+       {
+        "text": "a bad ed25519 half is enough to refuse it: both signatures must hold",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK']"
+       },
+       {
+        "text": "a bad mldsa65 half is enough to refuse it: both signatures must hold",
+        "ok": true,
+        "seen": "['DECISION_SIGNED_BY_RISK']"
+       },
+       {
+        "text": "the ledger file shows no debit",
+        "ok": true,
+        "seen": "BTC 0.07000000, INR 10,000.00"
+       },
+       {
+        "text": "the vault recorded it (settlement_refused)",
+        "ok": true,
+        "seen": "EV-000050: The ledger refused to settle and debited nothing; the balance stayed at INR 10,000.00. Failed checks: DECISION_SIGNED_BY_RISK."
+       },
+       {
+        "text": "the altered artifact's own digest was kept",
+        "ok": true,
+        "seen": ""
+       },
+       {
+        "text": "the original, unaltered decision still settles once",
+        "ok": true,
+        "seen": "COMMITTED"
+       },
+       {
+        "text": "the whole ledger reconciles: chain, signatures, approvals and balances",
+        "ok": true,
+        "seen": "6 entries"
+       },
+       {
+        "text": "every record in the case passes its hash, decryption and custody check",
+        "ok": true,
+        "seen": "CASE-TX-E293BDC0CA620, 15 records"
+       },
+       {
+        "text": "the assistant's answer cites only records from this case",
+        "ok": true,
+        "seen": "EV-000038, EV-000042, EV-000043, EV-000044, EV-000045"
+       }
+      ],
+      "notes": [],
+      "timings_ms": {},
+      "tx_ids": [
+       "TX-E293BDC0CA620"
+      ],
+      "incident_ids": [],
+      "evidence_ids": [
+       "EV-000038",
+       "EV-000039",
+       "EV-000040",
+       "EV-000041",
+       "EV-000042",
+       "EV-000043",
+       "EV-000044",
+       "EV-000045",
+       "EV-000046",
+       "EV-000047",
+       "EV-000048",
+       "EV-000049",
+       "EV-000050",
+       "EV-000051",
+       "EV-000052"
+      ],
+      "analysis": {
+       "case_id": "CASE-TX-E293BDC0CA620",
+       "question": "what happened",
+       "answer": "The payment was requested at 2026-12-22T19:13:21.509Z and was valid until 2026-12-22T19:13:51.509Z. [EV-000038] The risk service signed ALLOW at policy version 1. [EV-000042] The payment moved from PENDING to PENDING: the ledger has not confirmed; outcome not known yet. [EV-000043] The ledger refused a settlement sent through pay-a. [EV-000044] The ledger refused a settlement sent through pay-a. [EV-000045]",
+       "gaps": []
+      }
+     }
+    ]
+   }
+  },
+  {
+   "operationId": "listEvidence",
+   "method": "GET",
+   "path": "/api/v1/evidence",
+   "summary": "Ev List",
+   "parameters": [
+    {
+     "name": "after",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Return records after this cursor. 0 means the most recent ones",
+      "default": 0,
+      "title": "After"
+     },
+     "description": "Return records after this cursor. 0 means the most recent ones"
+    },
+    {
+     "name": "limit",
+     "in": "query",
+     "required": false,
+     "schema": {
+      "type": "integer",
+      "maximum": 200,
+      "minimum": 1,
+      "default": 50,
+      "title": "Limit"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/EvidencePage"
+   },
+   "example": {
+    "items": [
+     {
+      "evidence_id": "EV-000021",
+      "kind": "linked_accounts",
+      "source": "risk",
+      "status": "verified",
+      "flags": [],
+      "text": "No other accounts used the same device.",
+      "event_utc": "2026-12-22T19:13:16.026Z",
+      "ingest_utc": "2026-12-22T19:13:16.035Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "8a2f9605c5bf4f3cca44937397e6422a4e4b6c01d1ab4ffb99d9983b1721cc8b"
+     },
+     {
+      "evidence_id": "EV-000022",
+      "kind": "decision_signed",
+      "source": "risk",
+      "status": "verified",
+      "flags": [],
+      "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+      "event_utc": "2026-12-22T19:13:16.028Z",
+      "ingest_utc": "2026-12-22T19:13:16.039Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "ba1d8b9fa414803e03ea18673078f3322c67459779670deddd261a2e7f1966c7"
+     },
+     {
+      "evidence_id": "EV-000023",
+      "kind": "payment_state",
+      "source": "pay-b",
+      "status": "verified",
+      "flags": [],
+      "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "event_utc": "2026-12-22T19:13:16.031Z",
+      "ingest_utc": "2026-12-22T19:13:16.042Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "6b75d4bfaebfd2ebca9882730417619fa62caef97d599f36a21ec80ed49facde"
+     },
+     {
+      "evidence_id": "EV-000024",
+      "kind": "session_issued",
+      "source": "controller",
+      "status": "verified",
+      "flags": [],
+      "text": "inv-1 signed in (S-490a81f12b3e).",
+      "event_utc": "2026-12-22T19:13:17.720Z",
+      "ingest_utc": "2026-12-22T19:13:17.729Z",
+      "tx_id": null,
+      "incident_id": null,
+      "sha256": "97ffa9b6612c58ffbd1360682dafff355bcbf11a19e50c00d3c31c1c3de8a8be"
+     },
+     {
+      "evidence_id": "EV-000025",
+      "kind": "question_answered",
+      "source": "vault",
+      "status": "verified",
+      "flags": [],
+      "text": "A question answered record was kept.",
+      "event_utc": "2026-12-22T19:13:17.829Z",
+      "ingest_utc": "2026-12-22T19:13:17.838Z",
+      "tx_id": null,
+      "incident_id": null,
+      "sha256": "35cc617f78078b3530a0e87730303ebd69b90ae69118653d5480cad5f0317714"
+     }
+    ],
+    "cursor": 25
+   }
+  },
+  {
+   "operationId": "getEvidence",
+   "method": "GET",
+   "path": "/api/v1/evidence/{evidence_id}",
+   "summary": "Ev One",
+   "parameters": [
+    {
+     "name": "evidence_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^EV-\\d{6,9}$",
+      "title": "Evidence Id"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/EvidenceDetail"
+   },
+   "example": {
+    "evidence_id": "EV-000025",
+    "kind": "question_answered",
+    "source": "vault",
+    "status": "verified",
+    "flags": [],
+    "text": "A question answered record was kept.",
+    "event_utc": "2026-12-22T19:13:17.829Z",
+    "ingest_utc": "2026-12-22T19:13:17.838Z",
+    "tx_id": null,
+    "incident_id": null,
+    "sha256": "35cc617f78078b3530a0e87730303ebd69b90ae69118653d5480cad5f0317714",
+    "data": {
+     "by": "inv-1",
+     "case": "CASE-TX-D86FFA3AEF740",
+     "citations": [
+      "EV-000020",
+      "EV-000022"
+     ],
+     "instruction_like": false,
+     "question_sha256": "bc88d260301e550a6d26c974fecee954dde5e6bbc0c8f29e656d710bfe6a9ecb",
+     "status": "ANSWERED",
+     "topic": "decision"
+    }
+   }
+  },
+  {
+   "operationId": "listCases",
+   "method": "GET",
+   "path": "/api/v1/cases",
+   "summary": "Cases",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "items": {
+     "$ref": "#/$defs/CaseRow"
+    },
+    "type": "array",
+    "title": "Response Listcases"
+   },
+   "example": [
+    {
+     "case_id": "CASE-TX-E293BDC0CA620",
+     "type": "payment",
+     "tenant": "bank",
+     "opened_utc": "2026-12-22T19:13:21.510Z"
+    },
+    {
+     "case_id": "CASE-INC-F5BFABC70",
+     "type": "incident",
+     "tenant": null,
+     "opened_utc": "2026-12-22T19:13:18.222Z"
+    }
+   ]
+  },
+  {
+   "operationId": "getCase",
+   "method": "GET",
+   "path": "/api/v1/cases/{case_id}",
+   "summary": "Case",
+   "parameters": [
+    {
+     "name": "case_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,80}$",
+      "title": "Case Id"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Case"
+   },
+   "example": {
+    "case_id": "CASE-TX-D86FFA3AEF740",
+    "type": "payment",
+    "intact": true,
+    "timeline": [
+     {
+      "event_utc": "2026-12-22T19:13:16.001Z",
+      "source": "pay-b",
+      "text": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+      "evidence_id": "EV-000018",
+      "flags": []
+     },
+     {
+      "event_utc": "2026-12-22T19:13:16.024Z",
+      "source": "risk",
+      "text": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+      "evidence_id": "EV-000019",
+      "flags": []
+     },
+     {
+      "event_utc": "2026-12-22T19:13:16.025Z",
+      "source": "risk",
+      "text": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+      "evidence_id": "EV-000020",
+      "flags": []
+     },
+     {
+      "event_utc": "2026-12-22T19:13:16.026Z",
+      "source": "risk",
+      "text": "No other accounts used the same device.",
+      "evidence_id": "EV-000021",
+      "flags": []
+     },
+     {
+      "event_utc": "2026-12-22T19:13:16.028Z",
+      "source": "risk",
+      "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+      "evidence_id": "EV-000022",
+      "flags": []
+     },
+     {
+      "event_utc": "2026-12-22T19:13:16.031Z",
+      "source": "pay-b",
+      "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "evidence_id": "EV-000023",
+      "flags": []
+     }
+    ],
+    "findings": [
+     {
+      "text": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+      "evidence_id": "EV-000018"
+     },
+     {
+      "text": "The recipient was C-001.",
+      "evidence_id": "EV-000018"
+     },
+     {
+      "text": "The request named device D-230b780 and session S-5cfbc0ffe8b1.",
+      "evidence_id": "EV-000018"
+     },
+     {
+      "text": "The payment was requested at 2026-12-22T19:13:16.000Z and was valid until 2026-12-22T19:13:46.000Z.",
+      "evidence_id": "EV-000018"
+     },
+     {
+      "text": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+      "evidence_id": "EV-000019"
+     },
+     {
+      "text": "The strongest factors were anomaly_score (raised the score), amount_vs_median (raised the score), amount_vs_max (raised the score).",
+      "evidence_id": "EV-000019"
+     },
+     {
+      "text": "The sender's device has not been used in an earlier approved payment.",
+      "evidence_id": "EV-000019"
+     },
+     {
+      "text": "This sender has not paid the recipient in an earlier approved payment.",
+      "evidence_id": "EV-000019"
+     },
+     {
+      "text": "Before this, the sender's median BTC payment was 0.0012 BTC and the largest was 0.002 BTC.",
+      "evidence_id": "EV-000019"
+     },
+     {
+      "text": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+      "evidence_id": "EV-000020"
+     },
+     {
+      "text": "CEILING_ON_UNTRUSTED_DEVICE: the ceiling was exceeded from device D-230b780, which has no approved payment for this sender.",
+      "evidence_id": "EV-000020"
+     },
+     {
+      "text": "MODEL_HIGH_RISK: the model's risk score is 94.8, at or above 50.",
+      "evidence_id": "EV-000020"
+     },
+     {
+      "text": "12 policy rules were checked and 3 triggered: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "evidence_id": "EV-000020"
+     },
+     {
+      "text": "Policy demo-standard v1 applied: INR 5,000.00 and 0.01 BTC per payment, with 2 approvals needed above that.",
+      "evidence_id": "EV-000020"
+     },
+     {
+      "text": "No other accounts used the same device.",
+      "evidence_id": "EV-000021"
+     },
+     {
+      "text": "No other accounts paid the same recipient.",
+      "evidence_id": "EV-000021"
+     },
+     {
+      "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+      "evidence_id": "EV-000022"
+     },
+     {
+      "text": "The decision was signed with Ed25519+ML-DSA-65 by the risk service and expired at 2026-12-22T19:13:36.028Z.",
+      "evidence_id": "EV-000022"
+     },
+     {
+      "text": "The risk service signed DENY at policy version 1.",
+      "evidence_id": "EV-000022"
+     },
+     {
+      "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "evidence_id": "EV-000023"
+     },
+     {
+      "text": "The payment ended as DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "evidence_id": "EV-000023"
+     }
+    ],
+    "gaps": [],
+    "evidence": [
+     {
+      "evidence_id": "EV-000018",
+      "kind": "payment_requested",
+      "source": "pay-b",
+      "status": "verified",
+      "flags": [],
+      "text": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+      "event_utc": "2026-12-22T19:13:16.001Z",
+      "ingest_utc": "2026-12-22T19:13:16.006Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "1f2ce46c945bbb94f4fc0753130584b0e717cda0a165bf8b57a7bc1cba585be6"
+     },
+     {
+      "evidence_id": "EV-000019",
+      "kind": "risk_scored",
+      "source": "risk",
+      "status": "verified",
+      "flags": [],
+      "text": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+      "event_utc": "2026-12-22T19:13:16.024Z",
+      "ingest_utc": "2026-12-22T19:13:16.028Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "728c03319fc95c7568c112e6a136269c8637157207be766c1c8d6854cdcfdfc3"
+     },
+     {
+      "evidence_id": "EV-000020",
+      "kind": "policy_checked",
+      "source": "risk",
+      "status": "verified",
+      "flags": [],
+      "text": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+      "event_utc": "2026-12-22T19:13:16.025Z",
+      "ingest_utc": "2026-12-22T19:13:16.034Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "435e571b7de763a6101b56a925efcc3c4eb9337cd239f39a66042b2d3243b4f7"
+     },
+     {
+      "evidence_id": "EV-000021",
+      "kind": "linked_accounts",
+      "source": "risk",
+      "status": "verified",
+      "flags": [],
+      "text": "No other accounts used the same device.",
+      "event_utc": "2026-12-22T19:13:16.026Z",
+      "ingest_utc": "2026-12-22T19:13:16.035Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "8a2f9605c5bf4f3cca44937397e6422a4e4b6c01d1ab4ffb99d9983b1721cc8b"
+     },
+     {
+      "evidence_id": "EV-000022",
+      "kind": "decision_signed",
+      "source": "risk",
+      "status": "verified",
+      "flags": [],
+      "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+      "event_utc": "2026-12-22T19:13:16.028Z",
+      "ingest_utc": "2026-12-22T19:13:16.039Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "ba1d8b9fa414803e03ea18673078f3322c67459779670deddd261a2e7f1966c7"
+     },
+     {
+      "evidence_id": "EV-000023",
+      "kind": "payment_state",
+      "source": "pay-b",
+      "status": "verified",
+      "flags": [],
+      "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "event_utc": "2026-12-22T19:13:16.031Z",
+      "ingest_utc": "2026-12-22T19:13:16.042Z",
+      "tx_id": "TX-D86FFA3AEF740",
+      "incident_id": null,
+      "sha256": "6b75d4bfaebfd2ebca9882730417619fa62caef97d599f36a21ec80ed49facde"
+     }
+    ]
+   }
+  },
+  {
+   "operationId": "askCase",
+   "method": "POST",
+   "path": "/api/v1/cases/{case_id}/ask",
+   "summary": "Ask",
+   "parameters": [
+    {
+     "name": "case_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,80}$",
+      "title": "Case Id"
+     }
+    }
+   ],
+   "request": {
+    "$ref": "#/$defs/Question"
+   },
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Answer"
+   },
+   "example": {
+    "status": "ANSWERED",
+    "answer": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling. [EV-000020] CEILING_ON_UNTRUSTED_DEVICE: the ceiling was exceeded from device D-230b780, which has no approved payment for this sender. [EV-000020] MODEL_HIGH_RISK: the model's risk score is 94.8, at or above 50. [EV-000020] The signed decision DEC-4ba5cb49ceac0 was DENY. [EV-000022]",
+    "citations": [
+     "EV-000020",
+     "EV-000022"
+    ],
+    "reason": null,
+    "gaps": []
+   }
+  },
+  {
+   "operationId": "downloadHandoff",
+   "method": "GET",
+   "path": "/api/v1/cases/{case_id}/handoff",
+   "summary": "Handoff",
+   "parameters": [
+    {
+     "name": "case_id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,80}$",
+      "title": "Case Id"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "type": "object"
+   }
+  },
+  {
+   "operationId": "getTrace",
+   "method": "GET",
+   "path": "/api/v1/trace/{ref}",
+   "summary": "Every handoff between services for one payment (TX-...) or incident (INC-...), as a list and as a graph.",
+   "parameters": [
+    {
+     "name": "ref",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,80}$",
+      "title": "Ref"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Trace"
+   },
+   "example": {
+    "ref": "TX-D86FFA3AEF740",
+    "handoffs": [
+     {
+      "at_utc": "2026-12-22T19:13:16.001Z",
+      "sender": "customer",
+      "receiver": "pay-b",
+      "item": "payment request",
+      "result": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+      "evidence_id": "EV-000018",
+      "sha256": "1f2ce46c945bbb94f4fc0753130584b0e717cda0a165bf8b57a7bc1cba585be6"
+     },
+     {
+      "at_utc": "2026-12-22T19:13:16.024Z",
+      "sender": "pay-b",
+      "receiver": "risk",
+      "item": "request to be scored",
+      "result": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+      "evidence_id": "EV-000019",
+      "sha256": "728c03319fc95c7568c112e6a136269c8637157207be766c1c8d6854cdcfdfc3"
+     },
+     {
+      "at_utc": "2026-12-22T19:13:16.025Z",
+      "sender": "risk",
+      "receiver": "risk",
+      "item": "score checked against the signed policy",
+      "result": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+      "evidence_id": "EV-000020",
+      "sha256": "435e571b7de763a6101b56a925efcc3c4eb9337cd239f39a66042b2d3243b4f7"
+     },
+     {
+      "at_utc": "2026-12-22T19:13:16.028Z",
+      "sender": "risk",
+      "receiver": "pay-b",
+      "item": "signed decision",
+      "result": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+      "evidence_id": "EV-000022",
+      "sha256": "ba1d8b9fa414803e03ea18673078f3322c67459779670deddd261a2e7f1966c7"
+     },
+     {
+      "at_utc": "2026-12-22T19:13:16.031Z",
+      "sender": "pay-b",
+      "receiver": "customer",
+      "item": "outcome",
+      "result": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+      "evidence_id": "EV-000023",
+      "sha256": "6b75d4bfaebfd2ebca9882730417619fa62caef97d599f36a21ec80ed49facde"
+     }
+    ],
+    "nodes": [
+     {
+      "id": "customer",
+      "kind": "party"
+     },
+     {
+      "id": "pay-b",
+      "kind": "service"
+     },
+     {
+      "id": "risk",
+      "kind": "service"
+     }
+    ],
+    "edges": [
+     {
+      "source": "customer",
+      "target": "pay-b",
+      "label": "payment request",
+      "evidence_id": "EV-000018"
+     },
+     {
+      "source": "pay-b",
+      "target": "risk",
+      "label": "request to be scored",
+      "evidence_id": "EV-000019"
+     },
+     {
+      "source": "risk",
+      "target": "risk",
+      "label": "score checked against the signed policy",
+      "evidence_id": "EV-000020"
+     },
+     {
+      "source": "risk",
+      "target": "pay-b",
+      "label": "signed decision",
+      "evidence_id": "EV-000022"
+     },
+     {
+      "source": "pay-b",
+      "target": "customer",
+      "label": "outcome",
+      "evidence_id": "EV-000023"
+     }
+    ]
+   }
+  },
+  {
+   "operationId": "verifyLive",
+   "method": "GET",
+   "path": "/api/v1/verify",
+   "summary": "Re-checks the whole evidence vault and the ledger file now.",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "items": {
+     "$ref": "#/$defs/Verification"
+    },
+    "type": "array",
+    "title": "Response Verifylive"
+   },
+   "example": [
+    {
+     "status": "VALID",
+     "checked": "evidence vault, 53 records",
+     "problems": []
+    },
+    {
+     "status": "VALID",
+     "checked": "ledger, 6 entries",
+     "problems": []
+    }
+   ]
+  },
+  {
+   "operationId": "verifyFile",
+   "method": "POST",
+   "path": "/api/v1/verify",
+   "summary": "Verify File",
+   "parameters": [],
+   "request": {
+    "anyOf": [
+     {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     {
+      "type": "null"
+     }
+    ],
+    "title": " Doc",
+    "description": "The handoff file, sent exactly as it was saved"
+   },
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Verification"
+   },
+   "example": {
+    "status": "TAMPERED",
+    "checked": "handoff file, 49447 bytes",
+    "problems": [
+     "the vault's signature does not match this file"
+    ]
+   }
+  },
+  {
+   "operationId": "listControls",
+   "method": "GET",
+   "path": "/api/v1/controls",
+   "summary": "Controls",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "items": {
+     "$ref": "#/$defs/Control"
+    },
+    "type": "array",
+    "title": "Response Listcontrols"
+   },
+   "example": [
+    {
+     "id": "01.1",
+     "group": "Gateway",
+     "control": "Service inventory",
+     "status": "implemented",
+     "code": "sentinel/lab.py",
+     "cases": [
+      "NET-02"
+     ],
+     "note": null
+    },
+    {
+     "id": "01.2",
+     "group": "Gateway",
+     "control": "Network deny by default",
+     "status": "implemented",
+     "code": "sentinel/lab.py",
+     "cases": [
+      "NET-01",
+      "NODE-02"
+     ],
+     "note": null
+    }
+   ]
+  },
+  {
+   "operationId": "listCustomers",
+   "method": "GET",
+   "path": "/api/v1/customers",
+   "summary": "Customers",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "items": {
+     "$ref": "#/$defs/Customer"
+    },
+    "type": "array",
+    "title": "Response Listcustomers"
+   },
+   "example": [
+    {
+     "id": "U-100",
+     "tenant": "bank",
+     "inr_minor": 950000,
+     "btc_minor": 7000000
+    }
+   ]
+  },
+  {
+   "operationId": "createCustomer",
+   "method": "POST",
+   "path": "/api/v1/customers",
+   "summary": "A synthetic customer with INR 10,000, 0.07 BTC and an ordinary payment history.",
+   "parameters": [],
+   "request": {
+    "$ref": "#/$defs/NewCustomer"
+   },
+   "success": 201,
+   "response": {
+    "$ref": "#/$defs/Customer"
+   },
+   "example": {
+    "id": "U-100",
+    "tenant": "bank",
+    "inr_minor": 1000000,
+    "btc_minor": 7000000
+   }
+  },
+  {
+   "operationId": "makePayment",
+   "method": "POST",
+   "path": "/api/v1/payments",
+   "summary": "A real pass through the whole layer with synthetic money. HELD and DENIED are normal answers, not errors.",
+   "parameters": [],
+   "request": {
+    "$ref": "#/$defs/NewPayment"
+   },
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Payment"
+   },
+   "example": {
+    "tx_id": "TX-D86FFA3AEF740",
+    "case_id": "CASE-TX-D86FFA3AEF740",
+    "state": "DENIED",
+    "note": "BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK",
+    "amount_text": "0.05 BTC",
+    "recipient_id": "C-001",
+    "risk_score": 94.8,
+    "decision": "DENY",
+    "balance_minor": 7000000
+   }
+  },
+  {
+   "operationId": "quarantineNode",
+   "method": "POST",
+   "path": "/api/v1/nodes/{node}/quarantine",
+   "summary": "Isolates a node at the firewall, revokes its key, then probes it from inside.",
+   "parameters": [
+    {
+     "name": "node",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "enum": [
+       "pay-a",
+       "pay-b"
+      ],
+      "type": "string",
+      "title": "Node"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Containment"
+   },
+   "example": {
+    "incident_id": "INC-F5BFABC70",
+    "enforced_in_ms": 9.5,
+    "probes": [
+     {
+      "source": "pay-a",
+      "target": "controller",
+      "reached": false,
+      "expected": false
+     },
+     {
+      "source": "pay-a",
+      "target": "pay-b",
+      "reached": false,
+      "expected": false
+     },
+     {
+      "source": "pay-a",
+      "target": "risk",
+      "reached": false,
+      "expected": false
+     },
+     {
+      "source": "pay-a",
+      "target": "ledger",
+      "reached": false,
+      "expected": false
+     },
+     {
+      "source": "pay-a",
+      "target": "vault",
+      "reached": false,
+      "expected": false
+     }
+    ]
+   }
+  },
+  {
+   "operationId": "releaseNode",
+   "method": "POST",
+   "path": "/api/v1/nodes/{node}/release",
+   "summary": "Rebuilds the node from the signed image with a new key, then releases it with two administrators. Takes a few seconds.",
+   "parameters": [
+    {
+     "name": "node",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "enum": [
+       "pay-a",
+       "pay-b"
+      ],
+      "type": "string",
+      "title": "Node"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Release"
+   },
+   "example": {
+    "node": "pay-a",
+    "released": true,
+    "checks": {
+     "new_key_enrolled": true,
+     "approved_image": true,
+     "healthy": true,
+     "policy_active": true,
+     "monitoring_alive": true
+    }
+   }
+  },
+  {
+   "operationId": "createStreamTicket",
+   "method": "POST",
+   "path": "/api/v1/stream-ticket",
+   "summary": "Browsers' EventSource cannot send a token, so ask for a one-time ticket first.",
+   "parameters": [],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/Ticket"
+   },
+   "example": {
+    "ticket": "one-time-value"
+   }
+  },
+  {
+   "operationId": "stream",
+   "method": "GET",
+   "path": "/api/v1/stream",
+   "summary": "Stream",
+   "parameters": [
+    {
+     "name": "ticket",
+     "in": "query",
+     "required": true,
+     "schema": {
+      "type": "string",
+      "title": "Ticket"
+     }
+    }
+   ],
+   "success": 200,
+   "response": {
+    "$ref": "#/$defs/StreamMessage"
+   },
+   "example": {
+    "type": "check",
+    "check": {
+     "text": "changing amount_minor after signing breaks the signature",
+     "ok": true,
+     "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+    },
+    "attack_id": "BR-04"
+   }
+  }
+ ],
+ "$defs": {
+  "Analysis": {
+   "properties": {
+    "case_id": {
+     "type": "string",
+     "title": "Case Id"
+    },
+    "question": {
+     "type": "string",
+     "title": "Question"
+    },
+    "answer": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Answer"
+    },
+    "gaps": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Gaps"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "case_id",
+    "question",
+    "answer",
+    "gaps"
+   ],
+   "title": "Analysis"
+  },
+  "Answer": {
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "ANSWERED",
+      "INSUFFICIENT_EVIDENCE"
+     ],
+     "title": "Status"
+    },
+    "answer": {
+     "type": "string",
+     "title": "Answer",
+     "description": "Sentences, each followed by its [evidence ID]"
+    },
+    "citations": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Citations"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Reason",
+     "description": "Why there is no answer"
+    },
+    "gaps": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Gaps"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "status",
+    "answer",
+    "citations",
+    "reason",
+    "gaps"
+   ],
+   "title": "Answer"
+  },
+  "Attack": {
+   "properties": {
+    "id": {
+     "type": "string",
+     "title": "Id",
+     "examples": [
+      "BR-04"
+     ]
+    },
+    "priority": {
+     "type": "string",
+     "enum": [
+      "P0",
+      "P1"
+     ],
+     "title": "Priority"
+    },
+    "title": {
+     "type": "string",
+     "title": "Title"
+    },
+    "area": {
+     "type": "string",
+     "title": "Area",
+     "description": "Use this to group the list"
+    },
+    "stimulus": {
+     "type": "string",
+     "title": "Stimulus",
+     "description": "What the attacker does"
+    },
+    "expected": {
+     "type": "string",
+     "title": "Expected",
+     "description": "What the defence must do"
+    },
+    "evidence": {
+     "type": "string",
+     "title": "Evidence"
+    },
+    "last_status": {
+     "type": "string",
+     "enum": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+     ],
+     "title": "Last Status"
+    },
+    "last_run_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Last Run Id"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "id",
+    "priority",
+    "title",
+    "area",
+    "stimulus",
+    "expected",
+    "evidence",
+    "last_status",
+    "last_run_id"
+   ],
+   "title": "Attack",
+   "description": "One scenario in the catalog."
+  },
+  "AttackResult": {
+   "properties": {
+    "attack_id": {
+     "type": "string",
+     "title": "Attack Id"
+    },
+    "title": {
+     "type": "string",
+     "title": "Title"
+    },
+    "priority": {
+     "type": "string",
+     "enum": [
+      "P0",
+      "P1"
+     ],
+     "title": "Priority"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "NOT_RUN"
+     ],
+     "title": "Status"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Reason",
+     "description": "Set when the case could not finish"
+    },
+    "started_utc": {
+     "type": "string",
+     "title": "Started Utc",
+     "description": "UTC time, ISO 8601",
+     "examples": [
+      "2026-12-23T00:31:07.412Z"
+     ]
+    },
+    "seconds": {
+     "type": "number",
+     "title": "Seconds"
+    },
+    "checks": {
+     "items": {
+      "$ref": "#/$defs/Check"
+     },
+     "type": "array",
+     "title": "Checks"
+    },
+    "notes": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Notes"
+    },
+    "timings_ms": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "type": "object",
+     "title": "Timings Ms"
+    },
+    "tx_ids": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Tx Ids"
+    },
+    "incident_ids": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Incident Ids"
+    },
+    "evidence_ids": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Evidence Ids"
+    },
+    "analysis": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Analysis"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "attack_id",
+    "title",
+    "priority",
+    "status",
+    "reason",
+    "started_utc",
+    "seconds",
+    "checks",
+    "notes",
+    "timings_ms",
+    "tx_ids",
+    "incident_ids",
+    "evidence_ids",
+    "analysis"
+   ],
+   "title": "AttackResult"
+  },
+  "Case": {
+   "properties": {
+    "case_id": {
+     "type": "string",
+     "title": "Case Id"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "payment",
+      "incident"
+     ],
+     "title": "Type"
+    },
+    "intact": {
+     "type": "boolean",
+     "title": "Intact",
+     "description": "Every record passed its hash, decryption and custody check"
+    },
+    "timeline": {
+     "items": {
+      "$ref": "#/$defs/TimelineItem"
+     },
+     "type": "array",
+     "title": "Timeline"
+    },
+    "findings": {
+     "items": {
+      "$ref": "#/$defs/Finding"
+     },
+     "type": "array",
+     "title": "Findings"
+    },
+    "gaps": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Gaps",
+     "description": "What is missing or in doubt. Always show this"
+    },
+    "evidence": {
+     "items": {
+      "$ref": "#/$defs/Evidence"
+     },
+     "type": "array",
+     "title": "Evidence"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "case_id",
+    "type",
+    "intact",
+    "timeline",
+    "findings",
+    "gaps",
+    "evidence"
+   ],
+   "title": "Case"
+  },
+  "CaseRow": {
+   "properties": {
+    "case_id": {
+     "type": "string",
+     "title": "Case Id",
+     "examples": [
+      "CASE-INC-1A2B3C4D0"
+     ]
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "payment",
+      "incident"
+     ],
+     "title": "Type"
+    },
+    "tenant": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Tenant"
+    },
+    "opened_utc": {
+     "type": "string",
+     "title": "Opened Utc",
+     "description": "UTC time, ISO 8601",
+     "examples": [
+      "2026-12-23T00:31:07.412Z"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "case_id",
+    "type",
+    "tenant",
+    "opened_utc"
+   ],
+   "title": "CaseRow"
+  },
+  "Check": {
+   "properties": {
+    "text": {
+     "type": "string",
+     "title": "Text",
+     "description": "What was verified"
+    },
+    "ok": {
+     "type": "boolean",
+     "title": "Ok"
+    },
+    "seen": {
+     "type": "string",
+     "title": "Seen",
+     "description": "The value actually observed"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "text",
+    "ok",
+    "seen"
+   ],
+   "title": "Check"
+  },
+  "Containment": {
+   "properties": {
+    "incident_id": {
+     "type": "string",
+     "title": "Incident Id"
+    },
+    "enforced_in_ms": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Enforced In Ms"
+    },
+    "probes": {
+     "items": {
+      "$ref": "#/$defs/Probe"
+     },
+     "type": "array",
+     "title": "Probes"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "incident_id",
+    "enforced_in_ms",
+    "probes"
+   ],
+   "title": "Containment"
+  },
+  "Control": {
+   "properties": {
+    "id": {
+     "type": "string",
+     "title": "Id"
+    },
+    "group": {
+     "type": "string",
+     "title": "Group"
+    },
+    "control": {
+     "type": "string",
+     "title": "Control"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "implemented",
+      "partial",
+      "planned"
+     ],
+     "title": "Status"
+    },
+    "code": {
+     "type": "string",
+     "title": "Code"
+    },
+    "cases": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Cases",
+     "description": "Attacks that prove it"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Note"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "id",
+    "group",
+    "control",
+    "status",
+    "code",
+    "cases"
+   ],
+   "title": "Control"
+  },
+  "Customer": {
+   "properties": {
+    "id": {
+     "type": "string",
+     "title": "Id"
+    },
+    "tenant": {
+     "type": "string",
+     "title": "Tenant"
+    },
+    "inr_minor": {
+     "type": "integer",
+     "title": "Inr Minor",
+     "description": "Balance in paise, read from the ledger file"
+    },
+    "btc_minor": {
+     "type": "integer",
+     "title": "Btc Minor",
+     "description": "Balance in satoshis, read from the ledger file"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "id",
+    "tenant",
+    "inr_minor",
+    "btc_minor"
+   ],
+   "title": "Customer"
+  },
+  "Edge": {
+   "properties": {
+    "source": {
+     "type": "string",
+     "title": "Source"
+    },
+    "target": {
+     "type": "string",
+     "title": "Target"
+    },
+    "label": {
+     "type": "string",
+     "title": "Label"
+    },
+    "evidence_id": {
+     "type": "string",
+     "title": "Evidence Id"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "source",
+    "target",
+    "label",
+    "evidence_id"
+   ],
+   "title": "Edge"
+  },
+  "Evidence": {
+   "properties": {
+    "evidence_id": {
+     "type": "string",
+     "title": "Evidence Id",
+     "examples": [
+      "EV-000123"
+     ]
+    },
+    "kind": {
+     "type": "string",
+     "title": "Kind",
+     "examples": [
+      "quarantine_enforced"
+     ]
+    },
+    "source": {
+     "type": "string",
+     "title": "Source",
+     "description": "The service that was cryptographically identified as the sender"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "verified",
+      "untrusted",
+      "revoked_source",
+      "FAILED_VERIFICATION"
+     ],
+     "title": "Status"
+    },
+    "flags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Flags",
+     "description": "Gaps, clock conflicts, false claims"
+    },
+    "text": {
+     "type": "string",
+     "title": "Text",
+     "description": "One plain sentence, safe to show as text"
+    },
+    "event_utc": {
+     "type": "string",
+     "title": "Event Utc",
+     "description": "When the source says it happened"
+    },
+    "ingest_utc": {
+     "type": "string",
+     "title": "Ingest Utc",
+     "description": "When the vault received it",
+     "examples": [
+      "2026-12-23T00:31:07.412Z"
+     ]
+    },
+    "tx_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Tx Id"
+    },
+    "incident_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Incident Id"
+    },
+    "sha256": {
+     "type": "string",
+     "title": "Sha256"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "evidence_id",
+    "kind",
+    "source",
+    "status",
+    "flags",
+    "text",
+    "event_utc",
+    "ingest_utc",
+    "tx_id",
+    "incident_id",
+    "sha256"
+   ],
+   "title": "Evidence"
+  },
+  "EvidenceDetail": {
+   "properties": {
+    "evidence_id": {
+     "type": "string",
+     "title": "Evidence Id",
+     "examples": [
+      "EV-000123"
+     ]
+    },
+    "kind": {
+     "type": "string",
+     "title": "Kind",
+     "examples": [
+      "quarantine_enforced"
+     ]
+    },
+    "source": {
+     "type": "string",
+     "title": "Source",
+     "description": "The service that was cryptographically identified as the sender"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "verified",
+      "untrusted",
+      "revoked_source",
+      "FAILED_VERIFICATION"
+     ],
+     "title": "Status"
+    },
+    "flags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Flags",
+     "description": "Gaps, clock conflicts, false claims"
+    },
+    "text": {
+     "type": "string",
+     "title": "Text",
+     "description": "One plain sentence, safe to show as text"
+    },
+    "event_utc": {
+     "type": "string",
+     "title": "Event Utc",
+     "description": "When the source says it happened"
+    },
+    "ingest_utc": {
+     "type": "string",
+     "title": "Ingest Utc",
+     "description": "When the vault received it",
+     "examples": [
+      "2026-12-23T00:31:07.412Z"
+     ]
+    },
+    "tx_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Tx Id"
+    },
+    "incident_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Incident Id"
+    },
+    "sha256": {
+     "type": "string",
+     "title": "Sha256"
+    },
+    "data": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Data",
+     "description": "The full record. Treat every string in it as untrusted text"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "evidence_id",
+    "kind",
+    "source",
+    "status",
+    "flags",
+    "text",
+    "event_utc",
+    "ingest_utc",
+    "tx_id",
+    "incident_id",
+    "sha256",
+    "data"
+   ],
+   "title": "EvidenceDetail"
+  },
+  "EvidencePage": {
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/$defs/Evidence"
+     },
+     "type": "array",
+     "title": "Items"
+    },
+    "cursor": {
+     "type": "integer",
+     "title": "Cursor",
+     "description": "Pass as `after` to get only newer records"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "items",
+    "cursor"
+   ],
+   "title": "EvidencePage"
+  },
+  "Finding": {
+   "properties": {
+    "text": {
+     "type": "string",
+     "title": "Text"
+    },
+    "evidence_id": {
+     "type": "string",
+     "title": "Evidence Id"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "text",
+    "evidence_id"
+   ],
+   "title": "Finding"
+  },
+  "Handoff": {
+   "properties": {
+    "at_utc": {
+     "type": "string",
+     "title": "At Utc"
+    },
+    "sender": {
+     "type": "string",
+     "title": "Sender"
+    },
+    "receiver": {
+     "type": "string",
+     "title": "Receiver"
+    },
+    "item": {
+     "type": "string",
+     "title": "Item",
+     "description": "What was handed over",
+     "examples": [
+      "signed decision"
+     ]
+    },
+    "result": {
+     "type": "string",
+     "title": "Result"
+    },
+    "evidence_id": {
+     "type": "string",
+     "title": "Evidence Id"
+    },
+    "sha256": {
+     "type": "string",
+     "title": "Sha256"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "at_utc",
+    "sender",
+    "receiver",
+    "item",
+    "result",
+    "evidence_id",
+    "sha256"
+   ],
+   "title": "Handoff",
+   "description": "One arrow between two parties, with the record that proves it."
+  },
+  "Incident": {
+   "properties": {
+    "incident_id": {
+     "type": "string",
+     "title": "Incident Id"
+    },
+    "target": {
+     "type": "string",
+     "title": "Target"
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "contained",
+      "closed"
+     ],
+     "title": "Status"
+    },
+    "opened_utc": {
+     "type": "string",
+     "title": "Opened Utc",
+     "description": "UTC time, ISO 8601",
+     "examples": [
+      "2026-12-23T00:31:07.412Z"
+     ]
+    },
+    "closed_utc": {
+     "anyOf": [
+      {
+       "type": "string",
+       "description": "UTC time, ISO 8601",
+       "examples": [
+        "2026-12-23T00:31:07.412Z"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Closed Utc"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "incident_id",
+    "target",
+    "status",
+    "opened_utc",
+    "closed_utc"
+   ],
+   "title": "Incident"
+  },
+  "NewCustomer": {
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{1,30}$",
+     "title": "Id",
+     "examples": [
+      "U-100"
+     ]
+    },
+    "tenant": {
+     "type": "string",
+     "title": "Tenant",
+     "default": "bank"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "title": "NewCustomer"
+  },
+  "NewPayment": {
+   "properties": {
+    "customer_id": {
+     "type": "string",
+     "title": "Customer Id"
+    },
+    "asset": {
+     "type": "string",
+     "enum": [
+      "INR",
+      "BTC"
+     ],
+     "title": "Asset"
+    },
+    "amount_minor": {
+     "type": "integer",
+     "maximum": 1000000000000000.0,
+     "exclusiveMinimum": 0.0,
+     "title": "Amount Minor",
+     "description": "Paise for INR, satoshis for BTC",
+     "examples": [
+      50000
+     ]
+    },
+    "recipient_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+     "title": "Recipient Id",
+     "examples": [
+      "P-001"
+     ]
+    },
+    "node": {
+     "type": "string",
+     "enum": [
+      "pay-a",
+      "pay-b"
+     ],
+     "title": "Node",
+     "default": "pay-b"
+    },
+    "new_device": {
+     "type": "boolean",
+     "title": "New Device",
+     "description": "Pay from a device this customer never used",
+     "default": false
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "customer_id",
+    "asset",
+    "amount_minor",
+    "recipient_id"
+   ],
+   "title": "NewPayment"
+  },
+  "Node": {
+   "properties": {
+    "id": {
+     "type": "string",
+     "title": "Id"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "party",
+      "service"
+     ],
+     "title": "Kind"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "id",
+    "kind"
+   ],
+   "title": "Node"
+  },
+  "Overview": {
+   "properties": {
+    "ready": {
+     "type": "boolean",
+     "title": "Ready",
+     "description": "Every service is active and healthy, and monitoring is alive"
+    },
+    "policy_name": {
+     "type": "string",
+     "title": "Policy Name"
+    },
+    "policy_version": {
+     "type": "integer",
+     "title": "Policy Version"
+    },
+    "policy_digest": {
+     "type": "string",
+     "title": "Policy Digest"
+    },
+    "signature_algorithm": {
+     "type": "string",
+     "title": "Signature Algorithm",
+     "examples": [
+      "Ed25519+ML-DSA-65"
+     ]
+    },
+    "key_exchange_algorithm": {
+     "type": "string",
+     "title": "Key Exchange Algorithm",
+     "examples": [
+      "X25519+ML-KEM-768"
+     ]
+    },
+    "encryption_algorithm": {
+     "type": "string",
+     "title": "Encryption Algorithm",
+     "examples": [
+      "AES-256-GCM"
+     ]
+    },
+    "release_verified": {
+     "type": "boolean",
+     "title": "Release Verified",
+     "description": "The running code matches its signed manifest"
+    },
+    "evidence_records": {
+     "type": "integer",
+     "title": "Evidence Records"
+    },
+    "ledger_entries": {
+     "type": "integer",
+     "title": "Ledger Entries"
+    },
+    "packets_refused": {
+     "type": "integer",
+     "title": "Packets Refused",
+     "description": "Dropped because no rule allowed them"
+    },
+    "packets_quarantined": {
+     "type": "integer",
+     "title": "Packets Quarantined",
+     "description": "Dropped because a node is isolated"
+    },
+    "tenants": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Tenants"
+    },
+    "services": {
+     "items": {
+      "$ref": "#/$defs/Service"
+     },
+     "type": "array",
+     "title": "Services"
+    },
+    "incidents": {
+     "items": {
+      "$ref": "#/$defs/Incident"
+     },
+     "type": "array",
+     "title": "Incidents"
+    },
+    "last_run": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/RunSummary"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "ready",
+    "policy_name",
+    "policy_version",
+    "policy_digest",
+    "signature_algorithm",
+    "key_exchange_algorithm",
+    "encryption_algorithm",
+    "release_verified",
+    "evidence_records",
+    "ledger_entries",
+    "packets_refused",
+    "packets_quarantined",
+    "tenants",
+    "services",
+    "incidents",
+    "last_run"
+   ],
+   "title": "Overview",
+   "description": "Dashboard header."
+  },
+  "Payment": {
+   "properties": {
+    "tx_id": {
+     "type": "string",
+     "title": "Tx Id"
+    },
+    "case_id": {
+     "type": "string",
+     "title": "Case Id"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "PENDING",
+      "HELD",
+      "DENIED",
+      "REFUSED",
+      "EXPIRED",
+      "COMMITTED"
+     ],
+     "title": "State"
+    },
+    "note": {
+     "type": "string",
+     "title": "Note",
+     "description": "Rules or reason behind the state"
+    },
+    "amount_text": {
+     "type": "string",
+     "title": "Amount Text",
+     "examples": [
+      "INR 500.00"
+     ]
+    },
+    "recipient_id": {
+     "type": "string",
+     "title": "Recipient Id"
+    },
+    "risk_score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Risk Score",
+     "description": "0 to 100; 50 or more means HOLD. A ranking, not a probability of fraud"
+    },
+    "decision": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "ALLOW",
+        "HOLD",
+        "DENY"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Decision"
+    },
+    "balance_minor": {
+     "type": "integer",
+     "title": "Balance Minor",
+     "description": "Balance after the attempt, read from the ledger file"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "tx_id",
+    "case_id",
+    "state",
+    "note",
+    "amount_text",
+    "recipient_id",
+    "risk_score",
+    "decision",
+    "balance_minor"
+   ],
+   "title": "Payment"
+  },
+  "Probe": {
+   "properties": {
+    "source": {
+     "type": "string",
+     "title": "Source"
+    },
+    "target": {
+     "type": "string",
+     "title": "Target"
+    },
+    "reached": {
+     "type": "boolean",
+     "title": "Reached"
+    },
+    "expected": {
+     "type": "boolean",
+     "title": "Expected"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "source",
+    "target",
+    "reached",
+    "expected"
+   ],
+   "title": "Probe"
+  },
+  "Problem": {
+   "properties": {
+    "detail": {
+     "type": "string",
+     "title": "Detail"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "detail"
+   ],
+   "title": "Problem"
+  },
+  "Question": {
+   "properties": {
+    "question": {
+     "type": "string",
+     "maxLength": 500,
+     "minLength": 1,
+     "title": "Question",
+     "examples": [
+      "why was it stopped?"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "question"
+   ],
+   "title": "Question"
+  },
+  "Release": {
+   "properties": {
+    "node": {
+     "type": "string",
+     "title": "Node"
+    },
+    "released": {
+     "type": "boolean",
+     "title": "Released"
+    },
+    "checks": {
+     "additionalProperties": {
+      "type": "boolean"
+     },
+     "type": "object",
+     "title": "Checks"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "node",
+    "released",
+    "checks"
+   ],
+   "title": "Release"
+  },
+  "Run": {
+   "properties": {
+    "run_id": {
+     "type": "string",
+     "title": "Run Id"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "running",
+      "finished",
+      "failed"
+     ],
+     "title": "State"
+    },
+    "total": {
+     "type": "integer",
+     "title": "Total",
+     "description": "Attacks in this run"
+    },
+    "done": {
+     "type": "integer",
+     "title": "Done"
+    },
+    "current": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Current",
+     "description": "Attack running now"
+    },
+    "counts": {
+     "$ref": "#/$defs/RunCounts",
+     "description": "NOT_RUN counts the rest of the catalog"
+    },
+    "release_gate_open": {
+     "type": "boolean",
+     "title": "Release Gate Open",
+     "description": "True only when the whole catalog ran and passed"
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/AttackResult"
+     },
+     "type": "array",
+     "title": "Results"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "run_id",
+    "state",
+    "total",
+    "done",
+    "current",
+    "counts",
+    "release_gate_open",
+    "results"
+   ],
+   "title": "Run"
+  },
+  "RunCounts": {
+   "properties": {
+    "PASS": {
+     "type": "integer",
+     "title": "Pass"
+    },
+    "FAIL": {
+     "type": "integer",
+     "title": "Fail"
+    },
+    "BLOCKED": {
+     "type": "integer",
+     "title": "Blocked"
+    },
+    "NOT_RUN": {
+     "type": "integer",
+     "title": "Not Run"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_RUN"
+   ],
+   "title": "RunCounts"
+  },
+  "RunSummary": {
+   "properties": {
+    "run_id": {
+     "type": "string",
+     "title": "Run Id"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "running",
+      "finished",
+      "failed"
+     ],
+     "title": "State"
+    },
+    "total": {
+     "type": "integer",
+     "title": "Total",
+     "description": "Attacks in this run"
+    },
+    "done": {
+     "type": "integer",
+     "title": "Done"
+    },
+    "current": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Current",
+     "description": "Attack running now"
+    },
+    "counts": {
+     "$ref": "#/$defs/RunCounts",
+     "description": "NOT_RUN counts the rest of the catalog"
+    },
+    "release_gate_open": {
+     "type": "boolean",
+     "title": "Release Gate Open",
+     "description": "True only when the whole catalog ran and passed"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "run_id",
+    "state",
+    "total",
+    "done",
+    "current",
+    "counts",
+    "release_gate_open"
+   ],
+   "title": "RunSummary"
+  },
+  "Service": {
+   "properties": {
+    "name": {
+     "type": "string",
+     "title": "Name",
+     "description": "Service and network zone",
+     "examples": [
+      "ledger"
+     ]
+    },
+    "role": {
+     "type": "string",
+     "title": "Role",
+     "description": "What it does, in a few words"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "ACTIVE",
+      "QUARANTINED"
+     ],
+     "title": "State"
+    },
+    "health": {
+     "type": "string",
+     "enum": [
+      "ok",
+      "degraded",
+      "down"
+     ],
+     "title": "Health"
+    },
+    "key_id": {
+     "type": "string",
+     "title": "Key Id",
+     "description": "Fingerprint of its current hybrid key"
+    },
+    "incident_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Incident Id",
+     "description": "Open or most recent incident for this service"
+    },
+    "can_quarantine": {
+     "type": "boolean",
+     "title": "Can Quarantine",
+     "description": "True for the two Pay nodes"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "name",
+    "role",
+    "state",
+    "health",
+    "key_id",
+    "incident_id",
+    "can_quarantine"
+   ],
+   "title": "Service"
+  },
+  "StartRun": {
+   "properties": {
+    "attacks": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "maxItems": 91,
+     "minItems": 1,
+     "title": "Attacks",
+     "description": "IDs (BR-04), families (BR), P0, P1, baseline or all",
+     "examples": [
+      [
+       "REH-A"
+      ]
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "attacks"
+   ],
+   "title": "StartRun"
+  },
+  "Ticket": {
+   "properties": {
+    "ticket": {
+     "type": "string",
+     "title": "Ticket",
+     "description": "Use once, within 30 seconds: /api/v1/stream?ticket=..."
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "ticket"
+   ],
+   "title": "Ticket"
+  },
+  "TimelineItem": {
+   "properties": {
+    "event_utc": {
+     "type": "string",
+     "title": "Event Utc"
+    },
+    "source": {
+     "type": "string",
+     "title": "Source"
+    },
+    "text": {
+     "type": "string",
+     "title": "Text"
+    },
+    "evidence_id": {
+     "type": "string",
+     "title": "Evidence Id"
+    },
+    "flags": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Flags"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "event_utc",
+    "source",
+    "text",
+    "evidence_id",
+    "flags"
+   ],
+   "title": "TimelineItem"
+  },
+  "Trace": {
+   "properties": {
+    "ref": {
+     "type": "string",
+     "title": "Ref"
+    },
+    "handoffs": {
+     "items": {
+      "$ref": "#/$defs/Handoff"
+     },
+     "type": "array",
+     "title": "Handoffs"
+    },
+    "nodes": {
+     "items": {
+      "$ref": "#/$defs/Node"
+     },
+     "type": "array",
+     "title": "Nodes",
+     "description": "Ready for a graph view"
+    },
+    "edges": {
+     "items": {
+      "$ref": "#/$defs/Edge"
+     },
+     "type": "array",
+     "title": "Edges"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "ref",
+    "handoffs",
+    "nodes",
+    "edges"
+   ],
+   "title": "Trace"
+  },
+  "Verification": {
+   "properties": {
+    "status": {
+     "type": "string",
+     "enum": [
+      "VALID",
+      "TAMPERED"
+     ],
+     "title": "Status"
+    },
+    "checked": {
+     "type": "string",
+     "title": "Checked"
+    },
+    "problems": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "title": "Problems"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "status",
+    "checked",
+    "problems"
+   ],
+   "title": "Verification"
+  },
+  "StreamMessage": {
+   "additionalProperties": false,
+   "description": "What arrives on /api/v1/stream. `type` says which one of the other fields is set.",
+   "properties": {
+    "type": {
+     "enum": [
+      "evidence",
+      "run",
+      "check",
+      "result",
+      "ping"
+     ],
+     "title": "Type",
+     "type": "string"
+    },
+    "evidence": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Evidence"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "run": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/RunSummary"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "check": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Check"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "A single check, as it completes"
+    },
+    "attack_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Set with check and result",
+     "title": "Attack Id"
+    },
+    "result": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AttackResult"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "title": "StreamMessage",
+   "type": "object"
+  }
+ }
+}

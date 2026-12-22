@@ -1,0 +1,538 @@
+[
+ {
+  "id": "01.1",
+  "group": "Gateway",
+  "control": "Service inventory",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NET-02"
+  ]
+ },
+ {
+  "id": "01.2",
+  "group": "Gateway",
+  "control": "Network deny by default",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NET-01",
+   "NODE-02"
+  ]
+ },
+ {
+  "id": "01.3",
+  "group": "Gateway",
+  "control": "Authentication on every route",
+  "status": "implemented",
+  "code": "sentinel/common.py",
+  "cases": [
+   "API-01",
+   "AUTH-01"
+  ]
+ },
+ {
+  "id": "01.4",
+  "group": "Gateway",
+  "control": "Strict request schema",
+  "status": "implemented",
+  "code": "sentinel/pay.py",
+  "cases": [
+   "API-02",
+   "API-05",
+   "AZ-04"
+  ]
+ },
+ {
+  "id": "01.5",
+  "group": "Gateway",
+  "control": "Rate and body limits",
+  "status": "implemented",
+  "code": "sentinel/pay.py",
+  "cases": [
+   "NET-03",
+   "API-04"
+  ]
+ },
+ {
+  "id": "02.1",
+  "group": "Identity",
+  "control": "One verified principal per request",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "AUTH-05"
+  ]
+ },
+ {
+  "id": "02.2",
+  "group": "Identity",
+  "control": "Session expiry",
+  "status": "implemented",
+  "code": "sentinel/controller.py",
+  "cases": [
+   "AUTH-03"
+  ]
+ },
+ {
+  "id": "02.3",
+  "group": "Identity",
+  "control": "Immediate revocation",
+  "status": "implemented",
+  "code": "sentinel/controller.py",
+  "cases": [
+   "AUTH-02",
+   "AUTH-04",
+   "CTRL-04"
+  ]
+ },
+ {
+  "id": "02.4",
+  "group": "Identity",
+  "control": "Least privilege per service",
+  "status": "implemented",
+  "code": "sentinel/common.py",
+  "cases": [
+   "API-03",
+   "LED-04"
+  ]
+ },
+ {
+  "id": "02.5",
+  "group": "Identity",
+  "control": "Access per object",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "AZ-02",
+   "EV-05"
+  ]
+ },
+ {
+  "id": "03.1",
+  "group": "Payment",
+  "control": "Immutable request",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "PAY-03",
+   "BR-04"
+  ]
+ },
+ {
+  "id": "03.2",
+  "group": "Payment",
+  "control": "Amount and currency validation",
+  "status": "implemented",
+  "code": "sentinel/pay.py",
+  "cases": [
+   "PAY-02",
+   "PAY-05"
+  ]
+ },
+ {
+  "id": "03.3",
+  "group": "Payment",
+  "control": "Single and daily ceilings",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "PAY-01",
+   "B03"
+  ]
+ },
+ {
+  "id": "03.4",
+  "group": "Payment",
+  "control": "Approvals bound to one payment",
+  "status": "implemented",
+  "code": "sentinel/ledger.py",
+  "cases": [
+   "REH-C",
+   "PAY-04"
+  ]
+ },
+ {
+  "id": "03.5",
+  "group": "Payment",
+  "control": "Idempotency",
+  "status": "implemented",
+  "code": "sentinel/pay.py",
+  "cases": [
+   "BR-01",
+   "LED-01"
+  ]
+ },
+ {
+  "id": "04.1",
+  "group": "Ledger",
+  "control": "Separate settlement role",
+  "status": "implemented",
+  "code": "sentinel/ledger.py",
+  "cases": [
+   "LED-04",
+   "DB-02"
+  ]
+ },
+ {
+  "id": "04.2",
+  "group": "Ledger",
+  "control": "Atomic debit and credit",
+  "status": "implemented",
+  "code": "sentinel/ledger.py",
+  "cases": [
+   "LED-05",
+   "REC-01"
+  ]
+ },
+ {
+  "id": "04.3",
+  "group": "Ledger",
+  "control": "Available balance check",
+  "status": "implemented",
+  "code": "sentinel/ledger.py",
+  "cases": [
+   "LED-02",
+   "LED-03"
+  ]
+ },
+ {
+  "id": "04.4",
+  "group": "Ledger",
+  "control": "Unique, chained, signed journal",
+  "status": "implemented",
+  "code": "sentinel/ledger.py",
+  "cases": [
+   "LED-01",
+   "DB-04"
+  ]
+ },
+ {
+  "id": "04.5",
+  "group": "Ledger",
+  "control": "Independent reconciliation",
+  "status": "implemented",
+  "code": "sentinel/ledger.py",
+  "cases": [
+   "DB-04",
+   "REH-C"
+  ]
+ },
+ {
+  "id": "05.1",
+  "group": "Runtime",
+  "control": "Unprivileged users",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NODE-02"
+  ]
+ },
+ {
+  "id": "05.2",
+  "group": "Runtime",
+  "control": "No capabilities",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NODE-02"
+  ]
+ },
+ {
+  "id": "05.3",
+  "group": "Runtime",
+  "control": "Separate network zones",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NODE-02",
+   "NET-02"
+  ]
+ },
+ {
+  "id": "05.4",
+  "group": "Runtime",
+  "control": "Controlled egress",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NODE-05"
+  ]
+ },
+ {
+  "id": "05.5",
+  "group": "Runtime",
+  "control": "Health and heartbeat",
+  "status": "implemented",
+  "code": "sentinel/monitor.py",
+  "cases": [
+   "CTRL-01",
+   "NODE-03",
+   "NODE-04"
+  ]
+ },
+ {
+  "id": "06.1",
+  "group": "Deployment",
+  "control": "Pinned dependencies",
+  "status": "implemented",
+  "code": "sentinel/release.py",
+  "cases": [
+   "SC-01"
+  ]
+ },
+ {
+  "id": "06.2",
+  "group": "Deployment",
+  "control": "Vulnerability gate",
+  "status": "partial",
+  "code": "sentinel/release.py",
+  "cases": [
+   "SC-02"
+  ],
+  "note": "The gate is real; the scanner report is a fixture and no SBOM is produced"
+ },
+ {
+  "id": "06.3",
+  "group": "Deployment",
+  "control": "Signed release",
+  "status": "implemented",
+  "code": "sentinel/release.py",
+  "cases": [
+   "SC-03"
+  ]
+ },
+ {
+  "id": "06.4",
+  "group": "Deployment",
+  "control": "Approved model only",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "SC-04",
+   "ML-03"
+  ]
+ },
+ {
+  "id": "06.5",
+  "group": "Deployment",
+  "control": "Build provenance",
+  "status": "implemented",
+  "code": "sentinel/release.py",
+  "cases": [
+   "SC-05"
+  ]
+ },
+ {
+  "id": "07.1",
+  "group": "Detection",
+  "control": "Features from stored history only",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "ML-02"
+  ]
+ },
+ {
+  "id": "07.2",
+  "group": "Detection",
+  "control": "Hybrid model score",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "ML-04"
+  ]
+ },
+ {
+  "id": "07.3",
+  "group": "Detection",
+  "control": "Rules outrank the model",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "ML-04",
+   "PAY-01"
+  ]
+ },
+ {
+  "id": "07.4",
+  "group": "Detection",
+  "control": "Fail closed without the model",
+  "status": "implemented",
+  "code": "sentinel/risk.py",
+  "cases": [
+   "ML-05",
+   "SC-04"
+  ]
+ },
+ {
+  "id": "07.5",
+  "group": "Detection",
+  "control": "Model evaluation and drift",
+  "status": "partial",
+  "code": "sentinel/training.py",
+  "cases": [
+   "ML-01"
+  ],
+  "note": "Evaluation gate only; live drift is not monitored"
+ },
+ {
+  "id": "08.1",
+  "group": "Response",
+  "control": "Independent controller",
+  "status": "implemented",
+  "code": "sentinel/controller.py",
+  "cases": [
+   "CTRL-05",
+   "AZ-03"
+  ]
+ },
+ {
+  "id": "08.2",
+  "group": "Response",
+  "control": "Key revocation",
+  "status": "implemented",
+  "code": "sentinel/controller.py",
+  "cases": [
+   "NODE-01"
+  ]
+ },
+ {
+  "id": "08.3",
+  "group": "Response",
+  "control": "Kernel-level quarantine",
+  "status": "implemented",
+  "code": "sentinel/controller.py",
+  "cases": [
+   "NODE-01",
+   "NODE-03"
+  ]
+ },
+ {
+  "id": "08.4",
+  "group": "Response",
+  "control": "Independent probes",
+  "status": "implemented",
+  "code": "sentinel/lab.py",
+  "cases": [
+   "NODE-01",
+   "E2E-02"
+  ]
+ },
+ {
+  "id": "08.5",
+  "group": "Response",
+  "control": "Two-person release after checks",
+  "status": "implemented",
+  "code": "sentinel/controller.py",
+  "cases": [
+   "REC-04",
+   "REC-05"
+  ]
+ },
+ {
+  "id": "09.1",
+  "group": "Evidence",
+  "control": "Authenticated ingestion",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "EV-03"
+  ]
+ },
+ {
+  "id": "09.2",
+  "group": "Evidence",
+  "control": "SHA-256 of the exact record",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "EV-01"
+  ]
+ },
+ {
+  "id": "09.3",
+  "group": "Evidence",
+  "control": "Encrypted vault",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "DB-02",
+   "EV-01"
+  ]
+ },
+ {
+  "id": "09.4",
+  "group": "Evidence",
+  "control": "Signed custody chain and Merkle checkpoints",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "EV-01",
+   "REC-03"
+  ]
+ },
+ {
+  "id": "09.5",
+  "group": "Evidence",
+  "control": "Case-level access",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "EV-05"
+  ]
+ },
+ {
+  "id": "10.1",
+  "group": "Analysis and recovery",
+  "control": "Correlation by payment and incident",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "REH-A",
+   "EV-04"
+  ]
+ },
+ {
+  "id": "10.2",
+  "group": "Analysis and recovery",
+  "control": "Case-scoped retrieval",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "RAG-03"
+  ]
+ },
+ {
+  "id": "10.3",
+  "group": "Analysis and recovery",
+  "control": "Only existing records are cited",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "RAG-04",
+   "EV-03"
+  ]
+ },
+ {
+  "id": "10.4",
+  "group": "Analysis and recovery",
+  "control": "Abstention",
+  "status": "implemented",
+  "code": "sentinel/vault.py",
+  "cases": [
+   "RAG-02",
+   "BR-05"
+  ]
+ },
+ {
+  "id": "10.5",
+  "group": "Analysis and recovery",
+  "control": "Verified backup and restore",
+  "status": "implemented",
+  "code": "sentinel/release.py",
+  "cases": [
+   "REC-02"
+  ]
+ }
+]

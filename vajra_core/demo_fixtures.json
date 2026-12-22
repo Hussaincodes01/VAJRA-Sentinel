@@ -1,0 +1,73 @@
+{
+  "account": "U-001",
+  "starting_balances_minor": {
+    "BTC": 7000000,
+    "INR": 1000000
+  },
+  "known_recipients": [
+    "B-001",
+    "B-002",
+    "P-001",
+    "P-002",
+    "P-003"
+  ],
+  "known_device": "D-001",
+  "fixtures": [
+    {
+      "tx_id": "T-001",
+      "request_id": "RQ-T-001",
+      "asset": "BTC",
+      "amount_minor": 100000,
+      "sender_id": "U-001",
+      "recipient_id": "B-001",
+      "device_id": "D-001",
+      "session_id": "SESS-DEMO-1",
+      "created_at_utc": "2026-11-30T19:32:00Z",
+      "expires_at_utc": "2026-11-30T19:37:00Z",
+      "request_digest": "f831a981745a829d662b9024972eb746537c6d9a56fb464e9d85858babc4ca3d",
+      "note": "normal: 0.001 BTC to known B-001; start 0.070 BTC -> 0.069"
+    },
+    {
+      "tx_id": "T-002",
+      "request_id": "RQ-T-002",
+      "asset": "INR",
+      "amount_minor": 50000,
+      "sender_id": "U-001",
+      "recipient_id": "P-001",
+      "device_id": "D-001",
+      "session_id": "SESS-DEMO-1",
+      "created_at_utc": "2026-11-30T19:34:00Z",
+      "expires_at_utc": "2026-11-30T19:39:00Z",
+      "request_digest": "77fb565a5b08576f23e1cdf6f37735d51a7680f5f5caba9d73fc1e96847f8684",
+      "note": "normal: INR 500 to known P-001; start INR 10,000 -> 9,500"
+    },
+    {
+      "tx_id": "T-003",
+      "request_id": "RQ-T-003",
+      "asset": "BTC",
+      "amount_minor": 5000000,
+      "sender_id": "U-001",
+      "recipient_id": "C-001",
+      "device_id": "D-009",
+      "session_id": "SESS-DEMO-9",
+      "created_at_utc": "2026-11-30T19:36:00Z",
+      "expires_at_utc": "2026-11-30T19:41:00Z",
+      "request_digest": "bae091527a0a535589c078f2eb1b4329592be833d6315442bc7a211fc034cfc4",
+      "note": "suspicious: new device D-009, unfamiliar C-001, 0.05 BTC vs 0.01 BTC ceiling"
+    },
+    {
+      "tx_id": "T-004",
+      "request_id": "RQ-T-004",
+      "asset": "INR",
+      "amount_minor": 700000,
+      "sender_id": "U-001",
+      "recipient_id": "P-777",
+      "device_id": "D-001",
+      "session_id": "SESS-DEMO-2",
+      "created_at_utc": "2026-11-30T19:38:00Z",
+      "expires_at_utc": "2026-11-30T19:43:00Z",
+      "request_digest": "d8c3ad16762f67dc5580b57388056144cf8e477743c8cc04de42309d86a75c8e",
+      "note": "suspicious: new session, unfamiliar recipient, INR 7,000 vs INR 5,000 ceiling"
+    }
+  ]
+}

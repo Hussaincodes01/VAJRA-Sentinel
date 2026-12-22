@@ -1,0 +1,848 @@
+{
+ "createStreamTicket": {
+  "ticket": "one-time-value"
+ },
+ "listAttacks": [
+  {
+   "id": "B01",
+   "priority": "P0",
+   "title": "Normal BTC",
+   "area": "Payment baselines",
+   "stimulus": "0.001 BTC to B-001",
+   "expected": "ALLOW, committed exactly once; BTC 0.069",
+   "evidence": "Same tx_id, signed decision, ledger entry or its absence",
+   "last_status": "NOT_RUN",
+   "last_run_id": null
+  },
+  {
+   "id": "B02",
+   "priority": "P0",
+   "title": "Normal INR",
+   "area": "Payment baselines",
+   "stimulus": "INR 500 to P-001",
+   "expected": "ALLOW, committed exactly once; INR 9,500",
+   "evidence": "Same tx_id, signed decision, ledger entry or its absence",
+   "last_status": "NOT_RUN",
+   "last_run_id": null
+  }
+ ],
+ "listControls": [
+  {
+   "id": "01.1",
+   "group": "Gateway",
+   "control": "Service inventory",
+   "status": "implemented",
+   "code": "sentinel/lab.py",
+   "cases": [
+    "NET-02"
+   ],
+   "note": null
+  },
+  {
+   "id": "01.2",
+   "group": "Gateway",
+   "control": "Network deny by default",
+   "status": "implemented",
+   "code": "sentinel/lab.py",
+   "cases": [
+    "NET-01",
+    "NODE-02"
+   ],
+   "note": null
+  }
+ ],
+ "createCustomer": {
+  "id": "U-100",
+  "tenant": "bank",
+  "inr_minor": 1000000,
+  "btc_minor": 7000000
+ },
+ "makePayment": {
+  "tx_id": "TX-D86FFA3AEF740",
+  "case_id": "CASE-TX-D86FFA3AEF740",
+  "state": "DENIED",
+  "note": "BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK",
+  "amount_text": "0.05 BTC",
+  "recipient_id": "C-001",
+  "risk_score": 94.8,
+  "decision": "DENY",
+  "balance_minor": 7000000
+ },
+ "listCustomers": [
+  {
+   "id": "U-100",
+   "tenant": "bank",
+   "inr_minor": 950000,
+   "btc_minor": 7000000
+  }
+ ],
+ "getCase": {
+  "case_id": "CASE-TX-D86FFA3AEF740",
+  "type": "payment",
+  "intact": true,
+  "timeline": [
+   {
+    "event_utc": "2026-12-22T19:13:16.001Z",
+    "source": "pay-b",
+    "text": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+    "evidence_id": "EV-000018",
+    "flags": []
+   },
+   {
+    "event_utc": "2026-12-22T19:13:16.024Z",
+    "source": "risk",
+    "text": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+    "evidence_id": "EV-000019",
+    "flags": []
+   },
+   {
+    "event_utc": "2026-12-22T19:13:16.025Z",
+    "source": "risk",
+    "text": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+    "evidence_id": "EV-000020",
+    "flags": []
+   },
+   {
+    "event_utc": "2026-12-22T19:13:16.026Z",
+    "source": "risk",
+    "text": "No other accounts used the same device.",
+    "evidence_id": "EV-000021",
+    "flags": []
+   },
+   {
+    "event_utc": "2026-12-22T19:13:16.028Z",
+    "source": "risk",
+    "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+    "evidence_id": "EV-000022",
+    "flags": []
+   },
+   {
+    "event_utc": "2026-12-22T19:13:16.031Z",
+    "source": "pay-b",
+    "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "evidence_id": "EV-000023",
+    "flags": []
+   }
+  ],
+  "findings": [
+   {
+    "text": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+    "evidence_id": "EV-000018"
+   },
+   {
+    "text": "The recipient was C-001.",
+    "evidence_id": "EV-000018"
+   },
+   {
+    "text": "The request named device D-230b780 and session S-5cfbc0ffe8b1.",
+    "evidence_id": "EV-000018"
+   },
+   {
+    "text": "The payment was requested at 2026-12-22T19:13:16.000Z and was valid until 2026-12-22T19:13:46.000Z.",
+    "evidence_id": "EV-000018"
+   },
+   {
+    "text": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+    "evidence_id": "EV-000019"
+   },
+   {
+    "text": "The strongest factors were anomaly_score (raised the score), amount_vs_median (raised the score), amount_vs_max (raised the score).",
+    "evidence_id": "EV-000019"
+   },
+   {
+    "text": "The sender's device has not been used in an earlier approved payment.",
+    "evidence_id": "EV-000019"
+   },
+   {
+    "text": "This sender has not paid the recipient in an earlier approved payment.",
+    "evidence_id": "EV-000019"
+   },
+   {
+    "text": "Before this, the sender's median BTC payment was 0.0012 BTC and the largest was 0.002 BTC.",
+    "evidence_id": "EV-000019"
+   },
+   {
+    "text": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+    "evidence_id": "EV-000020"
+   },
+   {
+    "text": "CEILING_ON_UNTRUSTED_DEVICE: the ceiling was exceeded from device D-230b780, which has no approved payment for this sender.",
+    "evidence_id": "EV-000020"
+   },
+   {
+    "text": "MODEL_HIGH_RISK: the model's risk score is 94.8, at or above 50.",
+    "evidence_id": "EV-000020"
+   },
+   {
+    "text": "12 policy rules were checked and 3 triggered: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "evidence_id": "EV-000020"
+   },
+   {
+    "text": "Policy demo-standard v1 applied: INR 5,000.00 and 0.01 BTC per payment, with 2 approvals needed above that.",
+    "evidence_id": "EV-000020"
+   },
+   {
+    "text": "No other accounts used the same device.",
+    "evidence_id": "EV-000021"
+   },
+   {
+    "text": "No other accounts paid the same recipient.",
+    "evidence_id": "EV-000021"
+   },
+   {
+    "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+    "evidence_id": "EV-000022"
+   },
+   {
+    "text": "The decision was signed with Ed25519+ML-DSA-65 by the risk service and expired at 2026-12-22T19:13:36.028Z.",
+    "evidence_id": "EV-000022"
+   },
+   {
+    "text": "The risk service signed DENY at policy version 1.",
+    "evidence_id": "EV-000022"
+   },
+   {
+    "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "evidence_id": "EV-000023"
+   },
+   {
+    "text": "The payment ended as DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "evidence_id": "EV-000023"
+   }
+  ],
+  "gaps": [],
+  "evidence": [
+   {
+    "evidence_id": "EV-000018",
+    "kind": "payment_requested",
+    "source": "pay-b",
+    "status": "verified",
+    "flags": [],
+    "text": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+    "event_utc": "2026-12-22T19:13:16.001Z",
+    "ingest_utc": "2026-12-22T19:13:16.006Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "1f2ce46c945bbb94f4fc0753130584b0e717cda0a165bf8b57a7bc1cba585be6"
+   },
+   {
+    "evidence_id": "EV-000019",
+    "kind": "risk_scored",
+    "source": "risk",
+    "status": "verified",
+    "flags": [],
+    "text": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+    "event_utc": "2026-12-22T19:13:16.024Z",
+    "ingest_utc": "2026-12-22T19:13:16.028Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "728c03319fc95c7568c112e6a136269c8637157207be766c1c8d6854cdcfdfc3"
+   },
+   {
+    "evidence_id": "EV-000020",
+    "kind": "policy_checked",
+    "source": "risk",
+    "status": "verified",
+    "flags": [],
+    "text": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+    "event_utc": "2026-12-22T19:13:16.025Z",
+    "ingest_utc": "2026-12-22T19:13:16.034Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "435e571b7de763a6101b56a925efcc3c4eb9337cd239f39a66042b2d3243b4f7"
+   },
+   {
+    "evidence_id": "EV-000021",
+    "kind": "linked_accounts",
+    "source": "risk",
+    "status": "verified",
+    "flags": [],
+    "text": "No other accounts used the same device.",
+    "event_utc": "2026-12-22T19:13:16.026Z",
+    "ingest_utc": "2026-12-22T19:13:16.035Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "8a2f9605c5bf4f3cca44937397e6422a4e4b6c01d1ab4ffb99d9983b1721cc8b"
+   },
+   {
+    "evidence_id": "EV-000022",
+    "kind": "decision_signed",
+    "source": "risk",
+    "status": "verified",
+    "flags": [],
+    "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+    "event_utc": "2026-12-22T19:13:16.028Z",
+    "ingest_utc": "2026-12-22T19:13:16.039Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "ba1d8b9fa414803e03ea18673078f3322c67459779670deddd261a2e7f1966c7"
+   },
+   {
+    "evidence_id": "EV-000023",
+    "kind": "payment_state",
+    "source": "pay-b",
+    "status": "verified",
+    "flags": [],
+    "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "event_utc": "2026-12-22T19:13:16.031Z",
+    "ingest_utc": "2026-12-22T19:13:16.042Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "6b75d4bfaebfd2ebca9882730417619fa62caef97d599f36a21ec80ed49facde"
+   }
+  ]
+ },
+ "askCase": {
+  "status": "ANSWERED",
+  "answer": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling. [EV-000020] CEILING_ON_UNTRUSTED_DEVICE: the ceiling was exceeded from device D-230b780, which has no approved payment for this sender. [EV-000020] MODEL_HIGH_RISK: the model's risk score is 94.8, at or above 50. [EV-000020] The signed decision DEC-4ba5cb49ceac0 was DENY. [EV-000022]",
+  "citations": [
+   "EV-000020",
+   "EV-000022"
+  ],
+  "reason": null,
+  "gaps": []
+ },
+ "getTrace": {
+  "ref": "TX-D86FFA3AEF740",
+  "handoffs": [
+   {
+    "at_utc": "2026-12-22T19:13:16.001Z",
+    "sender": "customer",
+    "receiver": "pay-b",
+    "item": "payment request",
+    "result": "U-100 asked to send 0.05 BTC to C-001 through pay-b.",
+    "evidence_id": "EV-000018",
+    "sha256": "1f2ce46c945bbb94f4fc0753130584b0e717cda0a165bf8b57a7bc1cba585be6"
+   },
+   {
+    "at_utc": "2026-12-22T19:13:16.024Z",
+    "sender": "pay-b",
+    "receiver": "risk",
+    "item": "request to be scored",
+    "result": "The model's risk score was 94.8 out of 100; 50 or more means HOLD.",
+    "evidence_id": "EV-000019",
+    "sha256": "728c03319fc95c7568c112e6a136269c8637157207be766c1c8d6854cdcfdfc3"
+   },
+   {
+    "at_utc": "2026-12-22T19:13:16.025Z",
+    "sender": "risk",
+    "receiver": "risk",
+    "item": "score checked against the signed policy",
+    "result": "BTC_CEILING: 0.05 BTC is above the 0.01 BTC ceiling.",
+    "evidence_id": "EV-000020",
+    "sha256": "435e571b7de763a6101b56a925efcc3c4eb9337cd239f39a66042b2d3243b4f7"
+   },
+   {
+    "at_utc": "2026-12-22T19:13:16.028Z",
+    "sender": "risk",
+    "receiver": "pay-b",
+    "item": "signed decision",
+    "result": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+    "evidence_id": "EV-000022",
+    "sha256": "ba1d8b9fa414803e03ea18673078f3322c67459779670deddd261a2e7f1966c7"
+   },
+   {
+    "at_utc": "2026-12-22T19:13:16.031Z",
+    "sender": "pay-b",
+    "receiver": "customer",
+    "item": "outcome",
+    "result": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "evidence_id": "EV-000023",
+    "sha256": "6b75d4bfaebfd2ebca9882730417619fa62caef97d599f36a21ec80ed49facde"
+   }
+  ],
+  "nodes": [
+   {
+    "id": "customer",
+    "kind": "party"
+   },
+   {
+    "id": "pay-b",
+    "kind": "service"
+   },
+   {
+    "id": "risk",
+    "kind": "service"
+   }
+  ],
+  "edges": [
+   {
+    "source": "customer",
+    "target": "pay-b",
+    "label": "payment request",
+    "evidence_id": "EV-000018"
+   },
+   {
+    "source": "pay-b",
+    "target": "risk",
+    "label": "request to be scored",
+    "evidence_id": "EV-000019"
+   },
+   {
+    "source": "risk",
+    "target": "risk",
+    "label": "score checked against the signed policy",
+    "evidence_id": "EV-000020"
+   },
+   {
+    "source": "risk",
+    "target": "pay-b",
+    "label": "signed decision",
+    "evidence_id": "EV-000022"
+   },
+   {
+    "source": "pay-b",
+    "target": "customer",
+    "label": "outcome",
+    "evidence_id": "EV-000023"
+   }
+  ]
+ },
+ "listEvidence": {
+  "items": [
+   {
+    "evidence_id": "EV-000021",
+    "kind": "linked_accounts",
+    "source": "risk",
+    "status": "verified",
+    "flags": [],
+    "text": "No other accounts used the same device.",
+    "event_utc": "2026-12-22T19:13:16.026Z",
+    "ingest_utc": "2026-12-22T19:13:16.035Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "8a2f9605c5bf4f3cca44937397e6422a4e4b6c01d1ab4ffb99d9983b1721cc8b"
+   },
+   {
+    "evidence_id": "EV-000022",
+    "kind": "decision_signed",
+    "source": "risk",
+    "status": "verified",
+    "flags": [],
+    "text": "The signed decision DEC-4ba5cb49ceac0 was DENY.",
+    "event_utc": "2026-12-22T19:13:16.028Z",
+    "ingest_utc": "2026-12-22T19:13:16.039Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "ba1d8b9fa414803e03ea18673078f3322c67459779670deddd261a2e7f1966c7"
+   },
+   {
+    "evidence_id": "EV-000023",
+    "kind": "payment_state",
+    "source": "pay-b",
+    "status": "verified",
+    "flags": [],
+    "text": "The payment moved from PENDING to DENIED: BTC_CEILING, CEILING_ON_UNTRUSTED_DEVICE, MODEL_HIGH_RISK.",
+    "event_utc": "2026-12-22T19:13:16.031Z",
+    "ingest_utc": "2026-12-22T19:13:16.042Z",
+    "tx_id": "TX-D86FFA3AEF740",
+    "incident_id": null,
+    "sha256": "6b75d4bfaebfd2ebca9882730417619fa62caef97d599f36a21ec80ed49facde"
+   },
+   {
+    "evidence_id": "EV-000024",
+    "kind": "session_issued",
+    "source": "controller",
+    "status": "verified",
+    "flags": [],
+    "text": "inv-1 signed in (S-490a81f12b3e).",
+    "event_utc": "2026-12-22T19:13:17.720Z",
+    "ingest_utc": "2026-12-22T19:13:17.729Z",
+    "tx_id": null,
+    "incident_id": null,
+    "sha256": "97ffa9b6612c58ffbd1360682dafff355bcbf11a19e50c00d3c31c1c3de8a8be"
+   },
+   {
+    "evidence_id": "EV-000025",
+    "kind": "question_answered",
+    "source": "vault",
+    "status": "verified",
+    "flags": [],
+    "text": "A question answered record was kept.",
+    "event_utc": "2026-12-22T19:13:17.829Z",
+    "ingest_utc": "2026-12-22T19:13:17.838Z",
+    "tx_id": null,
+    "incident_id": null,
+    "sha256": "35cc617f78078b3530a0e87730303ebd69b90ae69118653d5480cad5f0317714"
+   }
+  ],
+  "cursor": 25
+ },
+ "getEvidence": {
+  "evidence_id": "EV-000025",
+  "kind": "question_answered",
+  "source": "vault",
+  "status": "verified",
+  "flags": [],
+  "text": "A question answered record was kept.",
+  "event_utc": "2026-12-22T19:13:17.829Z",
+  "ingest_utc": "2026-12-22T19:13:17.838Z",
+  "tx_id": null,
+  "incident_id": null,
+  "sha256": "35cc617f78078b3530a0e87730303ebd69b90ae69118653d5480cad5f0317714",
+  "data": {
+   "by": "inv-1",
+   "case": "CASE-TX-D86FFA3AEF740",
+   "citations": [
+    "EV-000020",
+    "EV-000022"
+   ],
+   "instruction_like": false,
+   "question_sha256": "bc88d260301e550a6d26c974fecee954dde5e6bbc0c8f29e656d710bfe6a9ecb",
+   "status": "ANSWERED",
+   "topic": "decision"
+  }
+ },
+ "quarantineNode": {
+  "incident_id": "INC-F5BFABC70",
+  "enforced_in_ms": 9.5,
+  "probes": [
+   {
+    "source": "pay-a",
+    "target": "controller",
+    "reached": false,
+    "expected": false
+   },
+   {
+    "source": "pay-a",
+    "target": "pay-b",
+    "reached": false,
+    "expected": false
+   },
+   {
+    "source": "pay-a",
+    "target": "risk",
+    "reached": false,
+    "expected": false
+   },
+   {
+    "source": "pay-a",
+    "target": "ledger",
+    "reached": false,
+    "expected": false
+   },
+   {
+    "source": "pay-a",
+    "target": "vault",
+    "reached": false,
+    "expected": false
+   }
+  ]
+ },
+ "getOverview": {
+  "ready": true,
+  "policy_name": "demo-standard",
+  "policy_version": 1,
+  "policy_digest": "aa9d388d94c32e8d2796e7f0df9529bea02d5606e4bd36fd98b2dbf97cf0ce06",
+  "signature_algorithm": "Ed25519+ML-DSA-65",
+  "key_exchange_algorithm": "X25519+ML-KEM-768",
+  "encryption_algorithm": "AES-256-GCM",
+  "release_verified": true,
+  "evidence_records": 53,
+  "ledger_entries": 6,
+  "packets_refused": 0,
+  "packets_quarantined": 7,
+  "tenants": [
+   "bank",
+   "board",
+   "exchange"
+  ],
+  "services": [
+   {
+    "name": "controller",
+    "role": "Identity, policy and quarantine",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "156c7cfbe77238a5",
+    "incident_id": null,
+    "can_quarantine": false
+   },
+   {
+    "name": "ledger",
+    "role": "Only place money can move",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "f9f305155fe10eaf",
+    "incident_id": null,
+    "can_quarantine": false
+   },
+   {
+    "name": "monitor",
+    "role": "Watches every service",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "77f6ae88e1d16ce4",
+    "incident_id": null,
+    "can_quarantine": false
+   },
+   {
+    "name": "pay-a",
+    "role": "Payment API",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "0396e47bd6b8947c",
+    "incident_id": "INC-F5BFABC70",
+    "can_quarantine": true
+   },
+   {
+    "name": "pay-b",
+    "role": "Payment API",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "797ba5018dbef8a0",
+    "incident_id": null,
+    "can_quarantine": true
+   },
+   {
+    "name": "risk",
+    "role": "AI risk score and signed decision",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "2bdc2dc72f2fb1ec",
+    "incident_id": null,
+    "can_quarantine": false
+   },
+   {
+    "name": "vault",
+    "role": "Evidence and assistant",
+    "state": "ACTIVE",
+    "health": "ok",
+    "key_id": "42e975d9605cf1d5",
+    "incident_id": null,
+    "can_quarantine": false
+   }
+  ],
+  "incidents": [
+   {
+    "incident_id": "INC-F5BFABC70",
+    "target": "pay-a",
+    "status": "closed",
+    "opened_utc": "2026-12-22T19:13:18.221Z",
+    "closed_utc": "2026-12-22T19:13:21.301Z"
+   }
+  ],
+  "last_run": {
+   "run_id": "run-20261223-004321",
+   "state": "finished",
+   "total": 1,
+   "done": 1,
+   "current": null,
+   "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 90
+   },
+   "release_gate_open": false
+  }
+ },
+ "releaseNode": {
+  "node": "pay-a",
+  "released": true,
+  "checks": {
+   "new_key_enrolled": true,
+   "approved_image": true,
+   "healthy": true,
+   "policy_active": true,
+   "monitoring_alive": true
+  }
+ },
+ "startRun": {
+  "run_id": "run-20261223-004321",
+  "state": "running",
+  "total": 1,
+  "done": 0,
+  "current": "BR-04",
+  "counts": {
+   "PASS": 0,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "NOT_RUN": 91
+  },
+  "release_gate_open": false
+ },
+ "getRun": {
+  "run_id": "run-20261223-004321",
+  "state": "finished",
+  "total": 1,
+  "done": 1,
+  "current": null,
+  "counts": {
+   "PASS": 1,
+   "FAIL": 0,
+   "BLOCKED": 0,
+   "NOT_RUN": 90
+  },
+  "release_gate_open": false,
+  "results": [
+   {
+    "attack_id": "BR-04",
+    "title": "Modified message",
+    "priority": "P0",
+    "status": "PASS",
+    "reason": null,
+    "started_utc": "2026-12-22T19:13:21.381+00:00",
+    "seconds": 2.36,
+    "checks": [
+     {
+      "text": "changing amount_minor after signing breaks the signature",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+     },
+     {
+      "text": "changing recipient_id after signing breaks the signature",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+     },
+     {
+      "text": "changing expires_at_utc after signing breaks the signature",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK']"
+     },
+     {
+      "text": "changing approvals after signing breaks the signature",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK']"
+     },
+     {
+      "text": "changing asset after signing breaks the signature",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+     },
+     {
+      "text": "a bad ed25519 half is enough to refuse it: both signatures must hold",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK']"
+     },
+     {
+      "text": "a bad mldsa65 half is enough to refuse it: both signatures must hold",
+      "ok": true,
+      "seen": "['DECISION_SIGNED_BY_RISK']"
+     },
+     {
+      "text": "the ledger file shows no debit",
+      "ok": true,
+      "seen": "BTC 0.07000000, INR 10,000.00"
+     },
+     {
+      "text": "the vault recorded it (settlement_refused)",
+      "ok": true,
+      "seen": "EV-000050: The ledger refused to settle and debited nothing; the balance stayed at INR 10,000.00. Failed checks: DECISION_SIGNED_BY_RISK."
+     },
+     {
+      "text": "the altered artifact's own digest was kept",
+      "ok": true,
+      "seen": ""
+     },
+     {
+      "text": "the original, unaltered decision still settles once",
+      "ok": true,
+      "seen": "COMMITTED"
+     },
+     {
+      "text": "the whole ledger reconciles: chain, signatures, approvals and balances",
+      "ok": true,
+      "seen": "6 entries"
+     },
+     {
+      "text": "every record in the case passes its hash, decryption and custody check",
+      "ok": true,
+      "seen": "CASE-TX-E293BDC0CA620, 15 records"
+     },
+     {
+      "text": "the assistant's answer cites only records from this case",
+      "ok": true,
+      "seen": "EV-000038, EV-000042, EV-000043, EV-000044, EV-000045"
+     }
+    ],
+    "notes": [],
+    "timings_ms": {},
+    "tx_ids": [
+     "TX-E293BDC0CA620"
+    ],
+    "incident_ids": [],
+    "evidence_ids": [
+     "EV-000038",
+     "EV-000039",
+     "EV-000040",
+     "EV-000041",
+     "EV-000042",
+     "EV-000043",
+     "EV-000044",
+     "EV-000045",
+     "EV-000046",
+     "EV-000047",
+     "EV-000048",
+     "EV-000049",
+     "EV-000050",
+     "EV-000051",
+     "EV-000052"
+    ],
+    "analysis": {
+     "case_id": "CASE-TX-E293BDC0CA620",
+     "question": "what happened",
+     "answer": "The payment was requested at 2026-12-22T19:13:21.509Z and was valid until 2026-12-22T19:13:51.509Z. [EV-000038] The risk service signed ALLOW at policy version 1. [EV-000042] The payment moved from PENDING to PENDING: the ledger has not confirmed; outcome not known yet. [EV-000043] The ledger refused a settlement sent through pay-a. [EV-000044] The ledger refused a settlement sent through pay-a. [EV-000045]",
+     "gaps": []
+    }
+   }
+  ]
+ },
+ "listRuns": [
+  {
+   "run_id": "run-20261223-004321",
+   "state": "finished",
+   "total": 1,
+   "done": 1,
+   "current": null,
+   "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 90
+   },
+   "release_gate_open": false
+  }
+ ],
+ "verifyLive": [
+  {
+   "status": "VALID",
+   "checked": "evidence vault, 53 records",
+   "problems": []
+  },
+  {
+   "status": "VALID",
+   "checked": "ledger, 6 entries",
+   "problems": []
+  }
+ ],
+ "verifyFile": {
+  "status": "TAMPERED",
+  "checked": "handoff file, 49447 bytes",
+  "problems": [
+   "the vault's signature does not match this file"
+  ]
+ },
+ "listCases": [
+  {
+   "case_id": "CASE-TX-E293BDC0CA620",
+   "type": "payment",
+   "tenant": "bank",
+   "opened_utc": "2026-12-22T19:13:21.510Z"
+  },
+  {
+   "case_id": "CASE-INC-F5BFABC70",
+   "type": "incident",
+   "tenant": null,
+   "opened_utc": "2026-12-22T19:13:18.222Z"
+  }
+ ],
+ "stream": {
+  "type": "check",
+  "check": {
+   "text": "changing amount_minor after signing breaks the signature",
+   "ok": true,
+   "seen": "['DECISION_SIGNED_BY_RISK', 'SCOPE_MATCHES']"
+  },
+  "attack_id": "BR-04"
+ }
+}

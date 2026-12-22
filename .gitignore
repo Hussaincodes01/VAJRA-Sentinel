@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+training-work/
+vajra_core/state/
+*.key
+*.db
+*.handoff.json
+*.handoff.html
+vajra-public-keys.json
+/dataset/
+accounts.csv
+requests.csv
+receipts.csv
+labels.csv
+ground_truth_hidden.csv

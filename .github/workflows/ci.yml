@@ -1,0 +1,62 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  units:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: cd vajra_core && python -m pytest -q
+      - name: The published UI schema matches the code
+        run: VAJRA_PYTHON=$(which python) ./vajra schema && git diff --exit-code docs/ui
+  attacks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && sudo apt-get install -y iproute2 nftables
+      - name: All attacks against the live lab
+        run: |
+          export VAJRA_PYTHON=$(which python)
+          sudo -E ./vajra up
+          sudo -E ./vajra attack run all --brief
+          sudo -E ./vajra verify
+      - name: Console API contract
+        run: sudo -E VAJRA_LIVE=1 $(which python) -m pytest -q tests/test_console_live.py
+      - if: always()
+        run: sudo sh -c 'mkdir -p out && cp /var/lib/vajra/runs/run-*/report.* out/ && chmod -R a+r out' && cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: attack-report, path: out}
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vajra-sentinel .
+      - run: docker run --rm --cap-add NET_ADMIN --cap-add SYS_ADMIN --security-opt apparmor=unconfined vajra-sentinel sh -c "vajra up && vajra attack run REH-A REH-B REH-C --brief"
+  negative-controls:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt && sudo apt-get install -y iproute2 nftables
+      - run: sudo -E $(which python) tools/prove_tests.py
